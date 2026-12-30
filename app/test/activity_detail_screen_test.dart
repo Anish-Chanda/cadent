@@ -433,7 +433,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final mapWidget = tester.widget<MapLibreMap>(find.byType(MapLibreMap));
-      expect(mapWidget.initialCameraPosition.zoom, 14.0);
+      expect(mapWidget.initialCameraPosition?.zoom, 14.0);
     });
 
     testWidgets('draggable sheet has correct initial size', (tester) async {
