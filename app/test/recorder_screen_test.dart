@@ -168,7 +168,7 @@ void main() {
       expect(mapWidget.myLocationRenderMode, MyLocationRenderMode.normal);
 
       // Verify initial camera position
-      expect(mapWidget.initialCameraPosition.zoom, 14.0);
+      expect(mapWidget.initialCameraPosition?.zoom, 14.0);
     });
 
     testWidgets('floating card has correct styling', (tester) async {

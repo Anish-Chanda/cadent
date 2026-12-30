@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Select } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
-export interface CalendarToolbarProps extends ToolbarProps {
+export interface CalendarToolbarProps extends Pick<ToolbarProps, "date" | "onNavigate"> {
   className?: string
 }
 

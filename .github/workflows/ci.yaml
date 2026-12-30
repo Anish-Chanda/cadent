@@ -14,12 +14,12 @@ jobs:
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.38.3'
+          flutter-version: '3.50.4'
           channel: 'stable'
       
       - name: Get Flutter dependencies
@@ -40,7 +40,7 @@ jobs:
       
       - name: Upload Flutter test artifacts
         if: ${{ !env.ACT }}
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: flutter-test-data
           path: |
@@ -55,12 +55,12 @@ jobs:
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v7
         with:
-          go-version: '1.25'
+          go-version-file: go.mod
       
       - name: Get Go dependencies
         working-directory: ./backend
@@ -78,7 +78,7 @@ jobs:
       
       - name: Upload Go test artifacts
         if: ${{ !env.ACT }}
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: go-test-data
           path: |
@@ -120,17 +120,17 @@ jobs:
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v7
         with:
-          go-version: '1.25'
+          go-version-file: go.mod
 
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26.15.1'
           cache: 'npm'
           cache-dependency-path: tests/package-lock.json
 
@@ -196,7 +196,7 @@ jobs:
 
       - name: Upload E2E API coverage artifact
         if: ${{ !env.ACT }}
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-api-coverage-data
           path: backend/e2e-coverage.out
@@ -218,14 +218,14 @@ jobs:
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.38.3'
+          flutter-version: '3.50.4'
           channel: 'stable'
       
       - name: Flutter pub get for Sonar
@@ -234,21 +234,21 @@ jobs:
 
       - name: Download Flutter test artifacts
         if: ${{ !env.ACT }}
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: flutter-test-data
           path: app
 
       - name: Download Go test artifacts
         if: ${{ !env.ACT }}
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: go-test-data
           path: backend
 
       - name: Download E2E API coverage artifact
         if: ${{ !env.ACT }}
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: e2e-api-coverage-data
           path: backend
@@ -269,7 +269,7 @@ jobs:
             --enableExperimental
 
       - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v6.0.0
+        uses: SonarSource/sonarqube-scan-action@v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}

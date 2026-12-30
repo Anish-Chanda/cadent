@@ -13,11 +13,19 @@ Cadent is a full-stack, cross-platform application for endurance athletes. It su
 
 ## Prerequisites
 
-- [Go 1.25+](https://go.dev/)
-- [Flutter 3.9+](https://flutter.dev/)
-- [Node.js 20+](https://nodejs.org/)
+- [Go 1.27.5](https://go.dev/)
+- [Flutter 3.50.4](https://flutter.dev/)
+- [Node.js 26.15.1](https://nodejs.org/)
 - [Docker](https://www.docker.com/) (for local PostgreSQL)
 - [Make](https://www.gnu.org/software/make/)
+
+### Android builds
+
+- Use JDK 21 or newer for Gradle. Android Studio's bundled JDK 25 can be used by setting `JAVA_HOME` to its `jbr` directory.
+- Set `ANDROID_HOME` to the Android SDK directory. Install Android SDK Platform 36, Build-Tools 36.0.0, Platform-Tools, and NDK (Side by side) `29.0.14206865` through Android Studio's SDK Manager.
+- The JNI plugin also needs Android SDK Platform 35, NDK `28.2.13676358`, and CMake 3.22.1. Install them alongside the app's SDK packages.
+- Accept the Android SDK licenses with `flutter doctor --android-licenses`.
+- Cadent targets Android API 36 and runs on Android 7.0 (API 24) or newer.
 
 ## Getting Started
 

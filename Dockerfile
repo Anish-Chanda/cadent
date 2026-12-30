@@ -2,7 +2,7 @@
 
 
 # Web build stage
-FROM node:20-alpine AS web-builder
+FROM node:26.15.1-alpine AS web-builder
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ COPY web/ .
 RUN npm run build
 
 # Go build stage
-FROM golang:1.25.1-alpine AS builder
+FROM golang:1.27.5-alpine AS builder
 
 # Version arguments
 ARG API_VERSION=dev

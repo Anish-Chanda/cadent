@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/recording_session_model.dart';
 import '../../utils/app_spacing.dart';
 
@@ -34,43 +35,45 @@ class ActivityTypeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Select Activity Type',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Select Activity Type',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
-          ),
-          AppSpacing.gapLG,
-          ...WorkoutType.values.map(
-            (type) => ListTile(
-              title: Text(
-                type.displayName,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ) ?? const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
+            AppSpacing.gapLG,
+            ...WorkoutType.values.map(
+              (type) => ListTile(
+                title: Text(
+                  type.displayName,
+                  style:
+                      Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w500) ??
+                      const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
                 ),
+                trailing: currentType == type
+                    ? Icon(
+                        Icons.check,
+                        color: Theme.of(context).colorScheme.primary,
+                      )
+                    : null,
+                onTap: () => onTypeSelected(type),
               ),
-              trailing: currentType == type
-                  ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
-                  : null,
-              onTap: () => onTypeSelected(type),
             ),
-          ),
-          AppSpacing.gapLG,
-        ],
+            AppSpacing.gapLG,
+          ],
+        ),
       ),
     );
   }
