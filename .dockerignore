@@ -17,6 +17,8 @@ docker-compose.yaml
 # Build artifacts
 bin/
 *.log
+web/node_modules/
+tests/node_modules/
 
 # IDE files
 .vscode/
