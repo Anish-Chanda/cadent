@@ -21,6 +21,11 @@ const config = defineConfig({
 		alias: {
 			"@": new URL("./src", import.meta.url).pathname,
 		},
+		coverage: {
+			provider: "v8",
+			reporter: ["text", "lcov"],
+			reportsDirectory: "./coverage",
+		},
 	},
 	build: {
 		// Output directly into the Go backend so it can be embedded in the binary
