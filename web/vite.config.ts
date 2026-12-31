@@ -24,13 +24,13 @@ const config = defineConfig({
 		coverage: {
 			provider: "v8",
 			reporter: ["text", "lcov"],
-      reportsDirectory: "./coverage",
-      include: ["src/**/*.{ts,tsx}"],
-      exclude: [
-          "src/**/*.{test,spec}.{ts,tsx}",
-          "src/**/*.d.ts",
-          "src/routeTree.gen.ts",
-      ],
+			reportsDirectory: "./coverage",
+			include: ["src/**/*.{ts,tsx}"],
+			exclude: [
+				"src/**/*.{test,spec}.{ts,tsx}",
+				"src/**/*.d.ts",
+				"src/routeTree.gen.ts",
+			],
 		},
 	},
 	build: {
