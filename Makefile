@@ -13,7 +13,7 @@ GO_MAIN = main
 
 -include .env
 
-.PHONY: install-deps install-e2e test build build-api build-apk build-web run-api run-app run-web-dev docker-build-api set-version clean-version dev-up dev-down test-e2e-process test-e2e-clean test-e2e-api help clean
+.PHONY: format format-check install-deps install-e2e test build build-api build-apk build-web run-api run-app run-web-dev docker-build-api set-version clean-version dev-up dev-down test-e2e-process test-e2e-clean test-e2e-api help clean
 .DEFAULT_GOAL := help
 
 help: ## Show this help message
@@ -53,6 +53,21 @@ install-deps: ## Install dependencies for backend and mobile app
 	cd $(FRONTEND_DIR) && flutter pub get
 	@echo "Installing web dependencies..."
 	cd $(WEB_DIR) && npm install
+
+format: ## Format Go, Flutter, web, and E2E source code
+	gofmt -w $(BACKEND_DIR)
+	cd $(FRONTEND_DIR) && dart format lib test
+	cd $(WEB_DIR) && npm run format -- --write .
+	cd tests && ../$(WEB_DIR)/node_modules/.bin/biome format --write .
+
+format-check: ## Check source formatting without modifying files
+	@unformatted=$$(gofmt -l $(BACKEND_DIR)) && if [ -n "$$unformatted" ]; then \
+		printf 'Go files require formatting:\n%s\nRun make format.\n' "$$unformatted"; \
+		exit 1; \
+	fi
+	cd $(FRONTEND_DIR) && dart format --output=none --set-exit-if-changed lib test
+	cd $(WEB_DIR) && npm run format -- .
+	cd tests && ../$(WEB_DIR)/node_modules/.bin/biome format .
 
 clean: ## Cleans build artifacts and deps
 	@echo "Cleaning Go build artifacts..."

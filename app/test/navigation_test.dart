@@ -19,7 +19,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
@@ -34,9 +33,7 @@ void main() {
           create: (_) => ThemeProvider(AppTheme.lightTheme),
         ),
       ],
-      child: const MaterialApp(
-        home: MainLayout(),
-      ),
+      child: const MaterialApp(home: MainLayout()),
     );
   }
 

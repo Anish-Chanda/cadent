@@ -19,7 +19,9 @@ test.describe('training plan import dry run', () => {
     expect(response.status()).toBe(401);
   });
 
-  test('previews existing and generated planned activities', async ({ session }) => {
+  test('previews existing and generated planned activities', async ({
+    session,
+  }) => {
     test.slow();
 
     const plansResponse = await session.api.listTrainingPlans();
@@ -76,14 +78,18 @@ test.describe('training plan import dry run', () => {
       expect.arrayContaining(['dry-run-1', 'dry-run-2']),
     );
     expect(
-      previewA.planned_activities.some((activity) => activity.is_dry_run === true),
+      previewA.planned_activities.some(
+        (activity) => activity.is_dry_run === true,
+      ),
     ).toBe(true);
-    expect(previewA.planned_activities.map((activity) => activity.title)).toEqual(
-      expect.arrayContaining([firstWorkoutTitle, secondWorkoutTitle]),
-    );
-    expect(previewA.planned_activities.map((activity) => activity.plan_sequence_index)).toEqual(
-      expect.arrayContaining([1, 2]),
-    );
+    expect(
+      previewA.planned_activities.map((activity) => activity.title),
+    ).toEqual(expect.arrayContaining([firstWorkoutTitle, secondWorkoutTitle]));
+    expect(
+      previewA.planned_activities.map(
+        (activity) => activity.plan_sequence_index,
+      ),
+    ).toEqual(expect.arrayContaining([1, 2]));
 
     const firstImportStart = previewA.planned_activities[1].start_time;
     const secondImportStart = previewA.planned_activities[2].start_time;
@@ -107,12 +113,20 @@ test.describe('training plan import dry run', () => {
       expect.arrayContaining(['dry-run-1', 'dry-run-2']),
     );
     expect(
-      previewB.planned_activities.some((activity) => activity.is_dry_run === true),
+      previewB.planned_activities.some(
+        (activity) => activity.is_dry_run === true,
+      ),
     ).toBe(true);
-    expect(previewB.planned_activities[1].start_time).not.toBe(firstImportStart);
-    expect(previewB.planned_activities[2].start_time).not.toBe(secondImportStart);
-    expect(previewB.planned_activities.map((activity) => activity.plan_sequence_index)).toEqual(
-      expect.arrayContaining([1, 4]),
+    expect(previewB.planned_activities[1].start_time).not.toBe(
+      firstImportStart,
     );
+    expect(previewB.planned_activities[2].start_time).not.toBe(
+      secondImportStart,
+    );
+    expect(
+      previewB.planned_activities.map(
+        (activity) => activity.plan_sequence_index,
+      ),
+    ).toEqual(expect.arrayContaining([1, 4]));
   });
 });

@@ -6,19 +6,20 @@ import 'package:cadent/screens/activity_detail_screen.dart';
 import 'package:cadent/models/activity.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
+
 import 'Mocks/mock_app_settings_provider.dart';
 
 void main() {
   group('ActivityDetailScreen', () {
     late Activity mockActivity;
     late MockAppSettingsProvider mockAppSettingsProvider;
-   
 
     setUp(() {
       // Create a complete mock activity with all required fields
       mockAppSettingsProvider = MockAppSettingsProvider();
       when(() => mockAppSettingsProvider.isMetric).thenReturn(true);
-      when(() => mockAppSettingsProvider.metricUnitDisplayName).thenReturn('Meters');
+      when(() => mockAppSettingsProvider.metricUnitDisplayName)
+          .thenReturn('Meters');
       mockActivity = Activity(
         id: '1',
         title: 'Morning Run',
@@ -58,13 +59,13 @@ void main() {
 
     testWidgets('displays all UI elements', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
       await tester.pumpAndSettle();
       // Verify main elements
       expect(find.byType(MapLibreMap), findsOneWidget);
@@ -74,13 +75,13 @@ void main() {
 
     testWidgets('displays activity title and date', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -90,13 +91,13 @@ void main() {
 
     testWidgets('displays activity type badge for run', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -139,12 +140,12 @@ void main() {
       );
 
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
       );
 
       await tester.pumpAndSettle();
@@ -155,13 +156,13 @@ void main() {
 
     testWidgets('displays distance stat correctly', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -172,13 +173,13 @@ void main() {
 
     testWidgets('displays moving time stat correctly', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -188,13 +189,13 @@ void main() {
 
     testWidgets('displays elevation gain stat correctly', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -205,13 +206,13 @@ void main() {
 
     testWidgets('displays avg pace for running activities', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -272,13 +273,13 @@ void main() {
       );
 
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -287,16 +288,15 @@ void main() {
       expect(find.text('kph'), findsOneWidget);
     });
 
-
     testWidgets('displays drag handle', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -314,27 +314,26 @@ void main() {
     testWidgets('back button pops navigation', (tester) async {
       await tester.pumpWidget(
         ChangeNotifierProvider<AppSettingsProvider>.value(
-          value:mockAppSettingsProvider,
-          child:
-        MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          ActivityDetailScreen(activity: mockActivity),
-                    ),
-                  );
-                },
-                child: const Text('Go to Detail'),
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            ActivityDetailScreen(activity: mockActivity),
+                      ),
+                    );
+                  },
+                  child: const Text('Go to Detail'),
+                ),
               ),
             ),
           ),
         ),
-      ),
       );
 
       // Navigate to detail screen
@@ -388,13 +387,13 @@ void main() {
       );
 
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -403,13 +402,13 @@ void main() {
 
     testWidgets('initializes map with correct style', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -422,13 +421,13 @@ void main() {
 
     testWidgets('initializes map with correct zoom level', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -438,13 +437,13 @@ void main() {
 
     testWidgets('draggable sheet has correct initial size', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -459,13 +458,13 @@ void main() {
 
     testWidgets('disposes controllers properly', (tester) async {
       await tester.pumpWidget(
-      ChangeNotifierProvider<AppSettingsProvider>.value(
-        value: mockAppSettingsProvider,
-        child: MaterialApp(
-          home: ActivityDetailScreen(activity: mockActivity),
+        ChangeNotifierProvider<AppSettingsProvider>.value(
+          value: mockAppSettingsProvider,
+          child: MaterialApp(
+            home: ActivityDetailScreen(activity: mockActivity),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 

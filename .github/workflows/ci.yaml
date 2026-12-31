@@ -2,96 +2,195 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 
-jobs:
-  unit-test-app:
-    name: Flutter Unit Tests
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-      
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.4'
-          channel: 'stable'
-      
-      - name: Get Flutter dependencies
-        working-directory: ./app
-        run: flutter pub get
-      
-      - name: Analyze Flutter code
-        working-directory: ./app
-        run: flutter analyze --no-fatal-infos
-      
-      - name: Run Flutter tests
-        working-directory: ./app
-        run: |
-          # Run tests
-          flutter test
-          # Generate machine-readable test output for sonar-flutter
-          flutter test --machine --coverage > tests.output
-      
-      - name: Upload Flutter test artifacts
-        if: ${{ !env.ACT }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: flutter-test-data
-          path: |
-            app/coverage/lcov.info
-            app/tests.output
-          if-no-files-found: error
-          retention-days: 1
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-  unit-test-backend:
-    name: Go Unit Tests
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint & Format
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 15
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-      
+
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      
-      - name: Get Go dependencies
-        working-directory: ./backend
-        run: go mod download
+          cache: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            tests/package-lock.json
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+          pub-cache: true
+
+      - name: Install web dependencies
+        working-directory: ./web
+        run: npm ci
+
+      - name: Install API E2E dependencies
+        working-directory: ./tests
+        run: npm ci
+
+      - name: Install Flutter dependencies
+        working-directory: ./app
+        run: flutter pub get
+
+      - name: Check formatting
+        run: make format-check
 
       - name: Run Go vet
         working-directory: ./backend
         run: go vet ./...
-      
-      - name: Run Go tests, JSON and coverage
-        working-directory: ./backend
-        run: |
-          go test -v ./... -json > report.json
-          go test -coverprofile=coverage.out  ./...
-      
-      - name: Upload Go test artifacts
-        if: ${{ !env.ACT }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: go-test-data
-          path: |
-            backend/report.json
-            backend/coverage.out
-          if-no-files-found: error
-          retention-days: 1
 
-  e2e-test-api:
-    name: End-to-End API Tests
+      - name: Run Flutter analyzer
+        working-directory: ./app
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run web lint
+        working-directory: ./web
+        run: npm run lint
+
+      - name: Type-check web
+        working-directory: ./web
+        run: npm run typecheck
+
+      - name: Type-check E2E tests
+        working-directory: ./tests
+        run: npm run typecheck
+
+  backend-tests:
+    name: Backend Unit Tests
+    needs: lint
     runs-on: ubuntu-latest
-    needs: [unit-test-backend]
-    
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run Go unit tests
+        working-directory: ./backend
+        run: go test -covermode=atomic -coverprofile=coverage.out ./...
+
+      - name: Upload backend coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./backend/coverage.out
+          flags: backend
+          name: backend-unit
+          disable_search: true
+          fail_ci_if_error: false
+
+  web-tests:
+    name: Web Unit Tests
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ./web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run web unit tests
+        run: npm run test:coverage
+
+      - name: Upload web coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./web/coverage/lcov.info
+          flags: web
+          name: web-unit
+          disable_search: true
+          fail_ci_if_error: false
+
+  app-tests:
+    name: App Unit Tests
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ./app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+          pub-cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run Flutter unit tests
+        run: flutter test --coverage
+
+      - name: Upload app coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./app/coverage/lcov.info
+          flags: app
+          name: app-unit
+          disable_search: true
+          fail_ci_if_error: false
+
+  api-e2e-tests:
+    name: API E2E Tests
+    needs: [lint, backend-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
     services:
       postgres:
         image: postgres:17
@@ -106,7 +205,7 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-    
+
     env:
       POSTGRES_DSN: "postgresql://cadent_user:cadent_password@localhost:5432/cadent_db?sslmode=disable"
       PORT: "8080"
@@ -117,7 +216,8 @@ jobs:
       AVATAR_PATH: "/app/avatars"
       BASE_URL: "http://localhost:8080"
       STORAGE_DSN: "local://./data"
-    
+      E2E_BASE_URL: "http://localhost:8080"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -126,22 +226,24 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          cache: true
 
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version: '26.15.1'
-          cache: 'npm'
+          cache: npm
           cache-dependency-path: tests/package-lock.json
 
-      - name: Install E2E test dependencies
-        run: cd tests && npm ci
+      - name: Install API E2E dependencies
+        working-directory: ./tests
+        run: npm ci
 
-      - name: Prepare E2E coverage directory
+      - name: Prepare API E2E coverage directory
         run: |
           rm -rf backend/e2e-coverdata
           mkdir -p backend/e2e-coverdata
-      
+
       - name: Build API Docker image
         run: |
           docker build \
@@ -150,8 +252,8 @@ jobs:
             --build-arg ENABLE_GO_COVERAGE=true \
             -t cadent-api:test \
             .
-      
-      - name: Start backend API container
+
+      - name: Start API container
         run: |
           docker run -d \
             --name cadent-api \
@@ -167,109 +269,101 @@ jobs:
             -e STORAGE_DSN="$STORAGE_DSN" \
             -e GOCOVERDIR="/app/go-cover" \
             cadent-api:test
-          # Wait for API to be ready
-          timeout 30 bash -c 'until curl -f http://localhost:8080/health 2>/dev/null; do sleep 1; done' || exit 1
-      
-      - name: Run E2E tests
-        run: make test-e2e-api
-      
+          timeout 60 bash -c 'until curl -fsS http://localhost:8080/health >/dev/null; do sleep 1; done'
+
+      - name: Run Playwright API E2E tests
+        working-directory: ./tests
+        run: npm test
+
       - name: Show API logs on failure
         if: failure()
         run: docker logs cadent-api
-      
-      - name: Stop backend API container
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-playwright-report
+          path: tests/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Stop API container and collect coverage
         if: always()
         run: |
           docker stop --timeout 30 cadent-api || true
           docker cp cadent-api:/app/go-cover/. backend/e2e-coverdata || true
           docker rm cadent-api || true
 
-      - name: Convert E2E API coverage
+      - name: Convert API E2E coverage
         if: always()
         run: |
           if ! find backend/e2e-coverdata -type f -name 'cov*' | grep -q .; then
-            echo "No Go E2E coverage data was emitted"
+            echo "No Go API E2E coverage data was emitted"
             exit 1
           fi
           go tool covdata textfmt -i=backend/e2e-coverdata -o=backend/e2e-coverage.out
           go tool cover -func=backend/e2e-coverage.out | tail -n 1
 
-      - name: Upload E2E API coverage artifact
-        if: ${{ !env.ACT }}
-        uses: actions/upload-artifact@v7
+      - name: Upload API E2E coverage to Codecov
+        if: always()
+        uses: codecov/codecov-action@v7
         with:
-          name: e2e-api-coverage-data
-          path: backend/e2e-coverage.out
-          if-no-files-found: error
-          retention-days: 1
-  
-  # Run SonarQube analysis only on pushes to main branch (skip when running locally with act)
-  sonar-analysis:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.act
-    name: SonarQube Analysis
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./backend/e2e-coverage.out
+          flags: backend
+          name: backend-e2e
+          disable_search: true
+          fail_ci_if_error: false
+
+  android-debug-build:
+    name: Android Debug Build
+    needs: [lint, app-tests]
     runs-on: ubuntu-latest
-    needs: [unit-test-app, e2e-test-api]
-    permissions:
-      contents: read
-    
-    env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-    
+    timeout-minutes: 30
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
         with:
-          fetch-depth: 0
-      
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: >-
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
+            ndk;29.0.14206865
+            platforms;android-35
+            ndk;28.2.13676358
+            cmake;3.22.1
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.4'
-          channel: 'stable'
-      
-      - name: Flutter pub get for Sonar
+          channel: stable
+          cache: true
+          pub-cache: true
+
+      - name: Install Flutter dependencies
         working-directory: ./app
         run: flutter pub get
 
-      - name: Download Flutter test artifacts
-        if: ${{ !env.ACT }}
-        uses: actions/download-artifact@v8
-        with:
-          name: flutter-test-data
-          path: app
+      - name: Build debug APK
+        working-directory: ./app
+        run: flutter build apk --debug
 
-      - name: Download Go test artifacts
-        if: ${{ !env.ACT }}
-        uses: actions/download-artifact@v8
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
         with:
-          name: go-test-data
-          path: backend
-
-      - name: Download E2E API coverage artifact
-        if: ${{ !env.ACT }}
-        uses: actions/download-artifact@v8
-        with:
-          name: e2e-api-coverage-data
-          path: backend
-      
-      - name: Prepare Flutter pubspec for Sonar
-        run: cp app/pubspec.yaml pubspec.yaml
-
-      - name: OWASP Dependency-Check
-        if: ${{ !env.ACT }}
-        uses: dependency-check/Dependency-Check_Action@main
-        with:
-          project: cadent
-          path: '.'
-          format: 'JSON'
-          out: 'reports'
-          args: >
-            --format HTML
-            --enableExperimental
-
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v9.0.0
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          name: cadent-debug-apk
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+          if-no-files-found: error

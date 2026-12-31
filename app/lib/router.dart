@@ -15,21 +15,30 @@ class AuthWrapper extends StatelessWidget {
     return Consumer<AuthProvider>(
       builder: (context, authProvider, _) {
         developer.log(
-          'AuthWrapper: Rendering screen for auth status: ${authProvider.status}', 
-          name: 'ferna.router'
+          'AuthWrapper: Rendering screen for auth status: ${authProvider.status}',
+          name: 'ferna.router',
         );
-        
+
         switch (authProvider.status) {
           case AuthStatus.authenticated:
-            developer.log('AuthWrapper: User is authenticated, showing home screen', name: 'ferna.router');
+            developer.log(
+              'AuthWrapper: User is authenticated, showing home screen',
+              name: 'ferna.router',
+            );
             return const MainLayout();
-          
+
           case AuthStatus.unauthenticated:
-            developer.log('AuthWrapper: User is not authenticated, showing auth screen', name: 'ferna.router');
+            developer.log(
+              'AuthWrapper: User is not authenticated, showing auth screen',
+              name: 'ferna.router',
+            );
             return const LoginScreen();
-          
+
           case AuthStatus.unknown:
-            developer.log('AuthWrapper: Auth status unknown, showing loading screen', name: 'ferna.router');
+            developer.log(
+              'AuthWrapper: Auth status unknown, showing loading screen',
+              name: 'ferna.router',
+            );
             return const _LoadingScreen();
         }
       },
@@ -42,10 +51,6 @@ class _LoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

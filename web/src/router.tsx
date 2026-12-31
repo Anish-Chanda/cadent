@@ -11,8 +11,8 @@ export interface RouterContext {
 export const router = createTanStackRouter({
 	routeTree,
 	context: {
-		auth: undefined!,
-		queryClient: undefined!,
+		auth: undefined as unknown as AuthState,
+		queryClient: undefined as unknown as QueryClient,
 	} satisfies RouterContext,
 	scrollRestoration: true,
 	defaultPreload: "intent",

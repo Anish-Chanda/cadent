@@ -1,5 +1,9 @@
 import { test, expect } from '../../lib/fixtures';
-import { expectJson, expectJsonError, UUID_PATTERN } from '../../lib/assertions';
+import {
+  expectJson,
+  expectJsonError,
+  UUID_PATTERN,
+} from '../../lib/assertions';
 import type { TrainingPlan } from '../../lib/types';
 
 test.describe('training plan listing', () => {
@@ -21,14 +25,18 @@ test.describe('training plan listing', () => {
     expect(typeof plans[0].duration_weeks).toBe('number');
   });
 
-  test('filters by running and road_biking activity types', async ({ session }) => {
+  test('filters by running and road_biking activity types', async ({
+    session,
+  }) => {
     const runningResponse = await session.api.listTrainingPlans({
       activity_type: 'running',
     });
     expect(runningResponse.status()).toBe(200);
     const runningPlans = await expectJson<TrainingPlan[]>(runningResponse);
     expect(runningPlans.length).toBeGreaterThanOrEqual(2);
-    expect(runningPlans.every((plan) => plan.primary_activity_type === 'running')).toBe(true);
+    expect(
+      runningPlans.every((plan) => plan.primary_activity_type === 'running'),
+    ).toBe(true);
 
     const bikingResponse = await session.api.listTrainingPlans({
       activity_type: 'road_biking',
@@ -69,7 +77,9 @@ test.describe('training plan listing', () => {
     expect(tenKPlans[0].title).toContain('10K');
   });
 
-  test('returns an empty collection for a non-matching search', async ({ session }) => {
+  test('returns an empty collection for a non-matching search', async ({
+    session,
+  }) => {
     const response = await session.api.listTrainingPlans({
       q: 'no-plan-matches-this-term-123456',
     });

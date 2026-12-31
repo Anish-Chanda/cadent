@@ -1,6 +1,10 @@
 import { createPlannedActivityPayload } from '../../lib/factories';
 import { test, expect, type TestSession } from '../../lib/fixtures';
-import { expectJson, expectJsonError, UUID_PATTERN } from '../../lib/assertions';
+import {
+  expectJson,
+  expectJsonError,
+  UUID_PATTERN,
+} from '../../lib/assertions';
 import type { CalendarResponse } from '../../lib/types';
 
 const APRIL_START = '2026-04-01';
@@ -108,7 +112,9 @@ test.describe('planned activity update and delete', () => {
   });
 
   test('rejects invalid updates', async ({ session }) => {
-    const create = await session.api.createPlannedActivity(createPlannedActivityPayload());
+    const create = await session.api.createPlannedActivity(
+      createPlannedActivityPayload(),
+    );
     const { id } = await expectJson<{ id: string }>(create);
 
     await expectJsonError(
@@ -144,9 +150,13 @@ test.describe('planned activity update and delete', () => {
     );
   });
 
-  test('returns 404 when deleting a non-existent activity', async ({ session }) => {
+  test('returns 404 when deleting a non-existent activity', async ({
+    session,
+  }) => {
     await expectJsonError(
-      await session.api.deletePlannedActivity('00000000-0000-0000-0000-000000000000'),
+      await session.api.deletePlannedActivity(
+        '00000000-0000-0000-0000-000000000000',
+      ),
       404,
       'Planned activity not found',
     );

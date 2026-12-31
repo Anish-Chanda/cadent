@@ -12,13 +12,15 @@ class LocationPermissionService {
   static Future<bool> hasLocationPermission() async {
     try {
       // Check if location services are enabled
-      bool serviceEnabled = await GeolocatorPlatform.instance.isLocationServiceEnabled();
+      bool serviceEnabled = await GeolocatorPlatform.instance
+          .isLocationServiceEnabled();
       if (!serviceEnabled) {
         return false;
       }
 
       // Check current permission status
-      LocationPermission permission = await GeolocatorPlatform.instance.checkPermission();
+      LocationPermission permission = await GeolocatorPlatform.instance
+          .checkPermission();
 
       return permission == LocationPermission.whileInUse ||
           permission == LocationPermission.always;
@@ -34,19 +36,24 @@ class LocationPermissionService {
   static Future<bool> requestLocationPermission({BuildContext? context}) async {
     try {
       // Check if location services are enabled
-      bool serviceEnabled = await GeolocatorPlatform.instance.isLocationServiceEnabled();
+      bool serviceEnabled = await GeolocatorPlatform.instance
+          .isLocationServiceEnabled();
       if (!serviceEnabled) {
         if (context != null && context.mounted) {
           //TODO: create a centralized way to show these messages
           ScaffoldMessenger.of(context).showSnackBar(
-            warningSnackBar('Location services are disabled. Please enable them in settings.', context),
+            warningSnackBar(
+              'Location services are disabled. Please enable them in settings.',
+              context,
+            ),
           );
         }
         return false;
       }
 
       // Check current permission status
-      LocationPermission permission = await GeolocatorPlatform.instance.checkPermission();
+      LocationPermission permission = await GeolocatorPlatform.instance
+          .checkPermission();
 
       // If already granted, return true
       if (permission == LocationPermission.whileInUse ||
@@ -61,7 +68,10 @@ class LocationPermissionService {
         if (permission == LocationPermission.denied) {
           if (context != null && context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              warningSnackBar('Location permission is required to track your activity.', context),
+              warningSnackBar(
+                'Location permission is required to track your activity.',
+                context,
+              ),
             );
           }
           return false;
@@ -72,7 +82,10 @@ class LocationPermissionService {
       if (permission == LocationPermission.deniedForever) {
         if (context != null && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            warningSnackBar('Location permission permanently denied. Please enable in app settings.', context),
+            warningSnackBar(
+              'Location permission permanently denied. Please enable in app settings.',
+              context,
+            ),
           );
         }
         return false;

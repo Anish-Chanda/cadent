@@ -2,10 +2,10 @@ import 'package:geolocator/geolocator.dart';
 
 enum RecordingState { idle, recording, paused, completed }
 
-enum WorkoutType { 
-  running('Running', 'running'), 
+enum WorkoutType {
+  running('Running', 'running'),
   roadBiking('Road Biking', 'road_biking');
-  
+
   const WorkoutType(this.displayName, this.apiName);
   final String displayName;
   final String apiName;
@@ -34,15 +34,15 @@ class RecordingSessionModel {
     WorkoutType activityType = WorkoutType.running,
     String? title,
     String? description,
-  })  : _state = state,
-        _positions = positions ?? [],
-        _totalDistanceMeters = totalDistanceMeters,
-        _elapsedSeconds = elapsedSeconds,
-        _startTime = startTime,
-        _lastPosition = lastPosition,
-        _activityType = activityType,
-        _title = title,
-        _description = description;
+  }) : _state = state,
+       _positions = positions ?? [],
+       _totalDistanceMeters = totalDistanceMeters,
+       _elapsedSeconds = elapsedSeconds,
+       _startTime = startTime,
+       _lastPosition = lastPosition,
+       _activityType = activityType,
+       _title = title,
+       _description = description;
 
   // Getters
   RecordingState get state => _state;
@@ -54,45 +54,54 @@ class RecordingSessionModel {
   WorkoutType get activityType => _activityType;
   String? get title => _title;
   String? get description => _description;
-  
+
   // Computed properties
-  double get totalDistanceMiles => _totalDistanceMeters * 0.000621371; // Convert meters to miles
+  double get totalDistanceMiles =>
+      _totalDistanceMeters * 0.000621371; // Convert meters to miles
   int get pointsCount => _positions.length;
-  
+
   bool get isIdle => _state == RecordingState.idle;
   bool get isRecording => _state == RecordingState.recording;
   bool get isPaused => _state == RecordingState.paused;
   bool get isCompleted => _state == RecordingState.completed;
-  bool get isActive => _state == RecordingState.recording || _state == RecordingState.paused;
+  bool get isActive =>
+      _state == RecordingState.recording || _state == RecordingState.paused;
 
   /// Current speed calculated from recent GPS positions in meters per second
   /// Uses position-based calculation which would be more accurate than GPS-reported speed
   /// Automatically returns 0 if no recent position updates (user stopped moving)
   double get currentSpeedMs {
     if (_positions.length < 2) return 0.0;
-    
+
     // Check if last position is too old (no recent GPS updates = stationary)
     if (_lastPosition != null) {
-      final timeSinceLastPosition = DateTime.now().difference(_lastPosition!.timestamp);
+      final timeSinceLastPosition = DateTime.now().difference(
+        _lastPosition!.timestamp,
+      );
       if (timeSinceLastPosition.inSeconds > 5) {
         return 0.0; // No GPS updates for 5+ seconds = stationary
       }
     }
-    
+
     // Use the last few positions to calculate average speed over recent time
     const int sampleSize = 5; // Use last 5 positions for better accuracy
-    final int startIndex = (_positions.length - sampleSize).clamp(0, _positions.length - 1);
+    final int startIndex = (_positions.length - sampleSize).clamp(
+      0,
+      _positions.length - 1,
+    );
     final recentPositions = _positions.sublist(startIndex);
-    
+
     if (recentPositions.length < 2) return 0.0;
-    
+
     final firstPos = recentPositions.first;
     final lastPos = recentPositions.last;
-    
+
     // Calculate time difference in seconds
-    final timeDiff = lastPos.timestamp.difference(firstPos.timestamp).inMilliseconds / 1000.0;
+    final timeDiff =
+        lastPos.timestamp.difference(firstPos.timestamp).inMilliseconds /
+        1000.0;
     if (timeDiff <= 0 || timeDiff < 2.0) return 0.0; // Need at least 2 seconds
-    
+
     // Calculate distance
     final distance = Geolocator.distanceBetween(
       firstPos.latitude,
@@ -100,16 +109,16 @@ class RecordingSessionModel {
       lastPos.latitude,
       lastPos.longitude,
     );
-    
+
     // If very small distance, consider as stationary... so its not super twitchy?
     if (distance < 1.0) return 0.0; // Less than 1 meter = stationary
-    
+
     // Calculate speed in m/s
     final speedMs = distance / timeDiff;
-    
+
     // Apply minimum threshold for stationary detection (0.2 m/s ≈ 0.45 mph)
     if (speedMs < 0.2) return 0.0; // Below 0.2 m/s = stationary
-    
+
     return speedMs;
   }
 
@@ -212,14 +221,18 @@ class RecordingSessionModel {
       'elapsed_seconds': _elapsedSeconds,
       'formatted_time': formattedTime,
       'start_time': _startTime?.toIso8601String(),
-      'gps_points': _positions.map((p) => {
-        'lat': p.latitude,
-        'lon': p.longitude,
-        'timestamp': p.timestamp.millisecondsSinceEpoch,
-        'accuracy': p.accuracy,
-        'altitude': p.altitude,
-        'speed': p.speed,
-      }).toList(),
+      'gps_points': _positions
+          .map(
+            (p) => {
+              'lat': p.latitude,
+              'lon': p.longitude,
+              'timestamp': p.timestamp.millisecondsSinceEpoch,
+              'accuracy': p.accuracy,
+              'altitude': p.altitude,
+              'speed': p.speed,
+            },
+          )
+          .toList(),
     };
   }
 }
@@ -232,7 +245,8 @@ mixin RecordingSessionModelController on RecordingSessionModel {
   void addDistance(double distanceMeters) => _addDistance(distanceMeters);
   void incrementTime() => _incrementTime();
   void setStartTime(DateTime time) => _setStartTime(time);
-  void setActivityType(WorkoutType activityType) => _setActivityType(activityType);
+  void setActivityType(WorkoutType activityType) =>
+      _setActivityType(activityType);
   void setTitle(String? title) => _setTitle(title);
   void setDescription(String? description) => _setDescription(description);
   void reset() => _reset();

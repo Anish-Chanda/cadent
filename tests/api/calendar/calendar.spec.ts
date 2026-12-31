@@ -10,7 +10,9 @@ test.describe('activity calendar', () => {
     expect(response.status()).toBe(401);
   });
 
-  test('returns uploaded activities and planned activities in the range', async ({ session }) => {
+  test('returns uploaded activities and planned activities in the range', async ({
+    session,
+  }) => {
     test.slow();
 
     const gpxUpload = await session.api.uploadActivity(
@@ -21,10 +23,13 @@ test.describe('activity calendar', () => {
     const { id: gpxId } = await expectJson<UploadResponse>(gpxUpload);
     expect(gpxId).toMatch(UUID_PATTERN);
 
-    const fitUpload = await session.api.uploadActivity(readTestFile('Morning_Run.fit'), {
-      enrich: false,
-      title: 'Calendar Morning Run',
-    });
+    const fitUpload = await session.api.uploadActivity(
+      readTestFile('Morning_Run.fit'),
+      {
+        enrich: false,
+        title: 'Calendar Morning Run',
+      },
+    );
     expect(fitUpload.status()).toBe(201);
     const { id: fitId } = await expectJson<UploadResponse>(fitUpload);
     expect(fitId).toMatch(UUID_PATTERN);
@@ -70,7 +75,10 @@ test.describe('activity calendar', () => {
       expect.arrayContaining([gpxId, fitId]),
     );
     expect(calendar.activities.map((activity) => activity.title)).toEqual(
-      expect.arrayContaining(['Bike ride to McFarland', 'Calendar Morning Run']),
+      expect.arrayContaining([
+        'Bike ride to McFarland',
+        'Calendar Morning Run',
+      ]),
     );
     expect(calendar.activities.map((activity) => activity.type)).toEqual(
       expect.arrayContaining(['road_biking', 'running']),
@@ -84,11 +92,15 @@ test.describe('activity calendar', () => {
     expect(calendar.planned_activities.map((activity) => activity.id)).toEqual(
       expect.arrayContaining([rideId, runId]),
     );
-    expect(calendar.planned_activities.map((activity) => activity.title)).toEqual(
+    expect(
+      calendar.planned_activities.map((activity) => activity.title),
+    ).toEqual(
       expect.arrayContaining(['Planned Tempo Ride', 'Planned Progression Run']),
     );
 
-    const plannedRide = calendar.planned_activities.find((activity) => activity.id === rideId);
+    const plannedRide = calendar.planned_activities.find(
+      (activity) => activity.id === rideId,
+    );
     expect(plannedRide).toMatchObject({
       type: 'road_biking',
       planned_distance_m: 25000,
@@ -99,7 +111,9 @@ test.describe('activity calendar', () => {
     });
     expect(plannedRide?.start_time).toContain('2026-03-10T07:30:00');
 
-    const plannedRun = calendar.planned_activities.find((activity) => activity.id === runId);
+    const plannedRun = calendar.planned_activities.find(
+      (activity) => activity.id === runId,
+    );
     expect(plannedRun).toMatchObject({
       type: 'running',
       planned_distance_m: 10000,
@@ -110,7 +124,9 @@ test.describe('activity calendar', () => {
     expect(plannedRun?.start_time).toContain('2026-03-12T18:15:00');
   });
 
-  test('returns empty collections for a range with no data', async ({ session }) => {
+  test('returns empty collections for a range with no data', async ({
+    session,
+  }) => {
     const response = await session.api.getCalendar('2013-06-12', '2013-06-12');
     expect(response.status()).toBe(200);
 

@@ -33,7 +33,10 @@ void main() {
       expect(find.text('Distance'), findsOneWidget);
       expect(find.text('Title'), findsOneWidget);
       expect(find.text('Description'), findsOneWidget);
-      expect(find.text('How much effort did you put into this activity (1-10)?'), findsOneWidget);
+      expect(
+        find.text('How much effort did you put into this activity (1-10)?'),
+        findsOneWidget,
+      );
 
       // Verify form fields
       expect(find.byType(TextField), findsNWidgets(2));
@@ -41,7 +44,10 @@ void main() {
 
       // Verify buttons
       expect(find.text('Discard'), findsOneWidget);
-      expect(find.byType(ElevatedButton), findsNWidgets(2)); // Both PrimaryButtons use ElevatedButton internally
+      expect(
+        find.byType(ElevatedButton),
+        findsNWidgets(2),
+      ); // Both PrimaryButtons use ElevatedButton internally
     });
 
     testWidgets('initializes title with default value', (tester) async {
@@ -274,7 +280,9 @@ void main() {
       expect(titleField.controller?.text, 'Cycling Activity');
     });
 
-    testWidgets('returns null perceived effort when effort is skipped', (tester) async {
+    testWidgets('returns null perceived effort when effort is skipped', (
+      tester,
+    ) async {
       Map<String, dynamic>? result;
 
       await tester.pumpWidget(

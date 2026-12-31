@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 // Mock classes
 class MockStreamsModel extends Mock implements StreamsModel {}
+
 class MockAppSettingsProvider extends Mock implements AppSettingsProvider {}
 
 void main() {
@@ -146,9 +147,8 @@ void main() {
 
         await tester.pumpWidget(buildChart());
 
-        verify(
-          () => mockStreams.numericSeries('distance'),
-        ).called(greaterThan(0));
+        verify(() => mockStreams.numericSeries('distance'))
+            .called(greaterThan(0));
       });
 
       testWidgets('finds distance from distance_km and converts', (
@@ -161,17 +161,14 @@ void main() {
         when(() => mockStreams.numericSeries('speed')).thenReturn(speeds);
         when(() => mockStreams.numericSeries('distance')).thenReturn([]);
         when(() => mockStreams.numericSeries('distance_total')).thenReturn([]);
-        when(
-          () => mockStreams.numericSeries('distance_cumulative'),
-        ).thenReturn([]);
+        when(() => mockStreams.numericSeries('distance_cumulative'))
+            .thenReturn([]);
         when(() => mockStreams.numericSeries('dist')).thenReturn([]);
         when(() => mockStreams.numericSeries('cumdist')).thenReturn([]);
-        when(
-          () => mockStreams.numericSeries('distance_km'),
-        ).thenReturn(distancesKm);
-        when(
-          () => mockStreams.streams,
-        ).thenReturn({'distance_km': distancesKm});
+        when(() => mockStreams.numericSeries('distance_km'))
+            .thenReturn(distancesKm);
+        when(() => mockStreams.streams)
+            .thenReturn({'distance_km': distancesKm});
         when(() => mockStreams.timeOffsetsSeconds()).thenReturn([]);
 
         await tester.pumpWidget(buildChart());
@@ -216,9 +213,8 @@ void main() {
         final distances = [0.0, 1000.0, 2000.0, 3000.0];
         final elevations = [100.0, 120.0]; // shorter than distances
 
-        when(
-          () => mockStreams.numericSeries('elevation'),
-        ).thenReturn(elevations);
+        when(() => mockStreams.numericSeries('elevation'))
+            .thenReturn(elevations);
         when(() => mockStreams.numericSeries('speed')).thenReturn([]);
         when(() => mockStreams.numericSeries('distance')).thenReturn(distances);
         when(() => mockStreams.streams).thenReturn({'distance': distances});
@@ -236,9 +232,8 @@ void main() {
         final distances = [0.0, 1000.0, 2000.0, 3000.0];
         final elevations = [100.0, 120.0, 110.0, 130.0];
 
-        when(
-          () => mockStreams.numericSeries('elevation'),
-        ).thenReturn(elevations);
+        when(() => mockStreams.numericSeries('elevation'))
+            .thenReturn(elevations);
         when(() => mockStreams.numericSeries('speed')).thenReturn([]);
         when(() => mockStreams.numericSeries('distance')).thenReturn(distances);
         when(() => mockStreams.streams).thenReturn({'distance': distances});

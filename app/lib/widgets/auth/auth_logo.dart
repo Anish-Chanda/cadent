@@ -4,16 +4,10 @@ import 'package:flutter/material.dart';
 class AuthLogo extends StatelessWidget {
   final double height;
 
-  const AuthLogo({
-    super.key,
-    this.height = 180,
-  });
+  const AuthLogo({super.key, this.height = 180});
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      'assets/icon/logofull.png',
-      height: height,
-    );
+    return Image.asset('assets/icon/logofull.png', height: height);
   }
 }

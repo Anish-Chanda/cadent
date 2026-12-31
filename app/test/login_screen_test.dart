@@ -16,13 +16,11 @@ void main() {
 
       // Set up default stub behaviors
       when(() => mockAuthProvider.isLoading).thenReturn(false);
-      when(
-        () => mockAuthProvider.serverUrl,
-      ).thenReturn('http://mock-server.test');
-      when(() => mockAuthProvider.status).thenReturn(AuthStatus.unauthenticated);
-      when(
-        () => mockAuthProvider.email,
-      ).thenReturn(null); // Nullable email
+      when(() => mockAuthProvider.serverUrl)
+          .thenReturn('http://mock-server.test');
+      when(() => mockAuthProvider.status)
+          .thenReturn(AuthStatus.unauthenticated);
+      when(() => mockAuthProvider.email).thenReturn(null); // Nullable email
 
       // Stub async methods with default behavior
       when(
@@ -32,9 +30,8 @@ void main() {
         ),
       ).thenAnswer((_) async {});
 
-      when(
-        () => mockAuthProvider.updateServerUrl(any()),
-      ).thenAnswer((_) async {});
+      when(() => mockAuthProvider.updateServerUrl(any()))
+          .thenAnswer((_) async {});
     });
 
     testWidgets('displays all UI elements', (tester) async {
@@ -145,7 +142,8 @@ void main() {
         ),
       ).thenAnswer((_) async {
         // Simulate successful login by updating the mock state
-        when(() => mockAuthProvider.status).thenReturn(AuthStatus.authenticated);
+        when(() => mockAuthProvider.status)
+            .thenReturn(AuthStatus.authenticated);
         when(() => mockAuthProvider.email).thenReturn('test@example.com');
       });
 
@@ -225,13 +223,11 @@ void main() {
 
     testWidgets('updates server URL through dialog', (tester) async {
       // Override updateServerUrl to change the returned value
-      when(
-        () => mockAuthProvider.updateServerUrl('http://new-server.test'),
-      ).thenAnswer((_) async {
-        when(
-          () => mockAuthProvider.serverUrl,
-        ).thenReturn('http://new-server.test');
-      });
+      when(() => mockAuthProvider.updateServerUrl('http://new-server.test'))
+          .thenAnswer((_) async {
+            when(() => mockAuthProvider.serverUrl)
+                .thenReturn('http://new-server.test');
+          });
 
       await tester.pumpWidget(
         MaterialApp(
@@ -257,9 +253,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify updateServerUrl was called
-      verify(
-        () => mockAuthProvider.updateServerUrl('http://new-server.test'),
-      ).called(1);
+      verify(() => mockAuthProvider.updateServerUrl('http://new-server.test'))
+          .called(1);
 
       // Verify server URL was updated
       expect(mockAuthProvider.serverUrl, 'http://new-server.test');

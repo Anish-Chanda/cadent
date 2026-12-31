@@ -13,7 +13,12 @@ class StreamsService {
 
   /// Try to fetch streams for an activity from backend. If not found
   /// or when `useDebugAsset` is true it will load the sample JSON from assets.
-  Future<StreamsModel?> fetchStreamsForActivity(String activityId, {bool useDebugAsset = false, String lod = 'medium', List<String>? types}) async {
+  Future<StreamsModel?> fetchStreamsForActivity(
+    String activityId, {
+    bool useDebugAsset = false,
+    String lod = 'medium',
+    List<String>? types,
+  }) async {
     if (useDebugAsset) {
       try {
         final raw = await rootBundle.loadString('assets/sample_streams.json');
@@ -28,21 +33,26 @@ class StreamsService {
     try {
       final path = '/api/v1/activities/$activityId/streams';
       final typesList = types ?? ['time', 'distance', 'elevation', 'speed'];
-      final resp = await dio.get(path, queryParameters: {
-        'lod': lod,
-        'type': typesList.join(','),
-      });
+      final resp = await dio.get(
+        path,
+        queryParameters: {'lod': lod, 'type': typesList.join(',')},
+      );
       if (resp.statusCode == 200 && resp.data != null) {
         final map = Map<String, dynamic>.from(resp.data as Map);
         return StreamsModel.fromJson(map);
       }
 
       // fallback: query streams endpoint
-      final fallback = await dio.get('/api/v1/streams', queryParameters: {
-        'activityId': activityId,
-        'lod': lod,
-        'type': (types ?? ['time', 'distance', 'elevation', 'speed']).join(','),
-      });
+      final fallback = await dio.get(
+        '/api/v1/streams',
+        queryParameters: {
+          'activityId': activityId,
+          'lod': lod,
+          'type': (types ?? ['time', 'distance', 'elevation', 'speed']).join(
+            ',',
+          ),
+        },
+      );
       if (fallback.statusCode == 200 && fallback.data != null) {
         final map = Map<String, dynamic>.from(fallback.data as Map);
         return StreamsModel.fromJson(map);

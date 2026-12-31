@@ -99,9 +99,9 @@ class _TrainingPlanImportSheetState extends State<TrainingPlanImportSheet> {
                         child: Text(
                           _submitError!,
                           style: TextStyle(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onErrorContainer,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onErrorContainer,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -129,16 +129,14 @@ class _TrainingPlanImportSheetState extends State<TrainingPlanImportSheet> {
               children: [
                 Text(
                   'Import Plan',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   widget.plan.title,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: Theme.of(context).colorScheme.outline),
                 ),
               ],
             ),
@@ -161,9 +159,8 @@ class _TrainingPlanImportSheetState extends State<TrainingPlanImportSheet> {
           children: [
             Text(
               'Modify Before Import',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             Text('Start Date', style: Theme.of(context).textTheme.labelLarge),
@@ -302,9 +299,8 @@ class _TrainingPlanImportSheetState extends State<TrainingPlanImportSheet> {
           children: [
             Text(
               'Preview',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             if (_previewError != null)
@@ -347,9 +343,8 @@ class _TrainingPlanImportSheetState extends State<TrainingPlanImportSheet> {
                     children: [
                       Text(
                         DateFormat('EEE, MMM d').format(day),
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 8),
                       ...items.map(
@@ -651,9 +646,8 @@ class _SummaryTile extends StatelessWidget {
               children: [
                 Text(
                   '$value',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 Text(label, style: Theme.of(context).textTheme.bodySmall),
               ],
@@ -713,18 +707,16 @@ class _PreviewRow extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: Theme.of(context).colorScheme.outline),
                 ),
               ],
             ),

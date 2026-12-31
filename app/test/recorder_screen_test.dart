@@ -243,7 +243,10 @@ void main() {
                       context,
                       MaterialPageRoute(
                         builder: (_) => ChangeNotifierProvider.value(
-                          value: Provider.of<AppSettingsProvider>(context, listen: false),
+                          value: Provider.of<AppSettingsProvider>(
+                            context,
+                            listen: false,
+                          ),
                           child: const RecorderScreen(),
                         ),
                       ),

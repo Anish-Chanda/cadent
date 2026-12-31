@@ -42,7 +42,12 @@ function TrainingPlansPage() {
 
 	const { data: workouts, isLoading: isWorkoutsLoading } = useQuery({
 		queryKey: ["training-plans", selectedPlanId, "workouts"],
-		queryFn: () => getTrainingPlanWorkouts(selectedPlanId!),
+		queryFn: () => {
+			if (!selectedPlanId) {
+				return Promise.resolve([]);
+			}
+			return getTrainingPlanWorkouts(selectedPlanId);
+		},
 		enabled: !!selectedPlanId,
 	});
 
@@ -63,9 +68,9 @@ function TrainingPlansPage() {
 			}
 		});
 
-		weeksArray.forEach((w) =>
-			w.workouts.sort((a, b) => a.sequence_index - b.sequence_index),
-		);
+		weeksArray.forEach((w) => {
+			w.workouts.sort((a, b) => a.sequence_index - b.sequence_index);
+		});
 		return weeksArray;
 	}, [workouts]);
 
@@ -91,6 +96,7 @@ function TrainingPlansPage() {
 							{(["all", "running", "road_biking"] as const).map((s) => (
 								<button
 									key={s}
+									type="button"
 									onClick={() => setActivityType(s)}
 									className={cn(
 										"px-3.5 py-1.5 rounded-full capitalize transition-colors font-medium border text-[13px] whitespace-nowrap",
@@ -119,6 +125,7 @@ function TrainingPlansPage() {
 						plans?.map((plan) => (
 							<button
 								key={plan.id}
+								type="button"
 								onClick={() => setSelectedPlanId(plan.id)}
 								className={cn(
 									"w-full text-left p-4 rounded-xl border transition-all hover:border-primary/40 flex flex-col items-start gap-1 cursor-pointer",
@@ -264,7 +271,7 @@ function TrainingPlansPage() {
 																	<div className="flex items-center gap-1.5 text-[13px] font-medium text-foreground bg-muted/40 px-2 py-1 rounded-md">
 																		<Clock className="h-3.5 w-3.5 text-muted-foreground" />
 																		{Math.round(
-																			workout.planned_duration_s! / 60,
+																			workout.planned_duration_s / 60,
 																		)}
 																		m
 																	</div>
@@ -272,9 +279,9 @@ function TrainingPlansPage() {
 																{workout.planned_distance_m != null && (
 																	<div className="flex items-center gap-1.5 text-[13px] font-medium text-foreground bg-muted/40 px-2 py-1 rounded-md">
 																		<RouteIcon className="h-3.5 w-3.5 text-muted-foreground" />
-																		{(workout.planned_distance_m / 1000).toFixed(
-																			1,
-																		)}
+																		{(
+																			workout.planned_distance_m / 1000
+																		).toFixed(1)}
 																		km
 																	</div>
 																)}

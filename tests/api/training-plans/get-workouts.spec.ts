@@ -1,12 +1,18 @@
 import { test, expect } from '../../lib/fixtures';
-import { expectJson, expectJsonError, UUID_PATTERN } from '../../lib/assertions';
+import {
+  expectJson,
+  expectJsonError,
+  UUID_PATTERN,
+} from '../../lib/assertions';
 import type { TrainingPlan, TrainingPlanWorkout } from '../../lib/types';
 
 const ZERO_UUID = '00000000-0000-0000-0000-000000000000';
 
 test.describe('training plan workouts', () => {
   test('requires authentication', async ({ anonymousApi }) => {
-    expect((await anonymousApi.getTrainingPlanWorkouts(ZERO_UUID)).status()).toBe(401);
+    expect(
+      (await anonymousApi.getTrainingPlanWorkouts(ZERO_UUID)).status(),
+    ).toBe(401);
   });
 
   test('returns workouts for a valid plan', async ({ session }) => {
@@ -34,7 +40,9 @@ test.describe('training plan workouts', () => {
     expect(workouts.map((workout) => workout.type)).toContain('resting');
   });
 
-  test('returns 400 for a valid but non-existent plan ID', async ({ session }) => {
+  test('returns 400 for a valid but non-existent plan ID', async ({
+    session,
+  }) => {
     await expectJsonError(
       await session.api.getTrainingPlanWorkouts(ZERO_UUID),
       400,
@@ -49,7 +57,8 @@ test.describe('training plan workouts', () => {
         'The API currently returns 500 for a malformed plan UUID instead of a clean 4xx response.',
     });
 
-    const response = await session.api.getTrainingPlanWorkouts('invalid-uuid-abc');
+    const response =
+      await session.api.getTrainingPlanWorkouts('invalid-uuid-abc');
     expect(response.status()).toBe(500);
     expect((await expectJson<{ error: string }>(response)).error).toBeTruthy();
   });

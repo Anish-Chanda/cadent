@@ -29,7 +29,9 @@ export async function expectJsonError(
   expect(body.error).toContain(message);
 }
 
-export async function expectJwtCookie(context: APIRequestContext): Promise<void> {
+export async function expectJwtCookie(
+  context: APIRequestContext,
+): Promise<void> {
   const state = await context.storageState();
   const jwt = state.cookies.find((cookie) => cookie.name === 'JWT');
 

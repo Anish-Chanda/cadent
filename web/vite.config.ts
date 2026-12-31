@@ -21,6 +21,17 @@ const config = defineConfig({
 		alias: {
 			"@": new URL("./src", import.meta.url).pathname,
 		},
+		coverage: {
+			provider: "v8",
+			reporter: ["text", "lcov"],
+			reportsDirectory: "./coverage",
+			include: ["src/**/*.{ts,tsx}"],
+			exclude: [
+				"src/**/*.{test,spec}.{ts,tsx}",
+				"src/**/*.d.ts",
+				"src/routeTree.gen.ts",
+			],
+		},
 	},
 	build: {
 		// Output directly into the Go backend so it can be embedded in the binary

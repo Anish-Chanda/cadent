@@ -10,6 +10,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
     "format": "biome format",
     "lint": "biome lint",
     "check": "biome check"
@@ -45,6 +47,7 @@
     "@types/react-big-calendar": "^1.16.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",

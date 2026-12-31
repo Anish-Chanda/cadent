@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import '../services/http_client.dart';
+
 import 'package:cadent/models/planned_activity.dart';
 
 class PlannedActivityService {
@@ -22,7 +23,10 @@ class PlannedActivityService {
     }
   }
 
-  Future<bool> updatePlannedActivity(String id, Map<String, dynamic> updates) async {
+  Future<bool> updatePlannedActivity(
+    String id,
+    Map<String, dynamic> updates,
+  ) async {
     try {
       updates['id'] = id;
       final response = await HttpClient.instance.dio.patch(

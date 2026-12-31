@@ -14,7 +14,11 @@ class AuthService {
   }
 
   // Sign up a new user. Returns the user_id on success.
-  Future<String> signup({required String email, required String password, required String name}) async {
+  Future<String> signup({
+    required String email,
+    required String password,
+    required String name,
+  }) async {
     final dio = HttpClient.instance.dio;
     final response = await dio.post(
       '/api/signup',

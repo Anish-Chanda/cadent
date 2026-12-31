@@ -103,22 +103,22 @@ type ActivityResult struct {
 }
 
 type PlannedActivityResult struct {
-	ID                   string    `json:"id"`
-	Title                string    `json:"title"`
-	Description          string    `json:"description"`
-	Type                 string    `json:"type"`
-	StartTime            time.Time `json:"start_time"`
-	PlannedDistanceM      *float64 `json:"planned_distance_m"`
-	PlannedDurationS      *int     `json:"planned_duration_s"`
-	PlannedElevationGainM *float64 `json:"planned_elevation_gain_m"`
-	TargetAvgSpeedMps     *float64 `json:"target_avg_speed_mps"`
-	TargetPowerWatt       *int     `json:"target_power_watt"`
-	IsDryRun             bool      `json:"is_dry_run,omitempty"`
-	MatchedActivityID    *string   `json:"matched_activity_id,omitempty"`
-	UserTrainingPlanID   *string   `json:"user_training_plan_id,omitempty"`
-	PlanSequenceIndex    *int      `json:"plan_sequence_index,omitempty"`
-	CreatedAt            time.Time `json:"created_at"`
-	UpdatedAt            time.Time `json:"updated_at"`
+	ID                    string    `json:"id"`
+	Title                 string    `json:"title"`
+	Description           string    `json:"description"`
+	Type                  string    `json:"type"`
+	StartTime             time.Time `json:"start_time"`
+	PlannedDistanceM      *float64  `json:"planned_distance_m"`
+	PlannedDurationS      *int      `json:"planned_duration_s"`
+	PlannedElevationGainM *float64  `json:"planned_elevation_gain_m"`
+	TargetAvgSpeedMps     *float64  `json:"target_avg_speed_mps"`
+	TargetPowerWatt       *int      `json:"target_power_watt"`
+	IsDryRun              bool      `json:"is_dry_run,omitempty"`
+	MatchedActivityID     *string   `json:"matched_activity_id,omitempty"`
+	UserTrainingPlanID    *string   `json:"user_training_plan_id,omitempty"`
+	PlanSequenceIndex     *int      `json:"plan_sequence_index,omitempty"`
+	CreatedAt             time.Time `json:"created_at"`
+	UpdatedAt             time.Time `json:"updated_at"`
 }
 
 type GetCalendarResponse struct {
@@ -720,21 +720,21 @@ func createPlannedActivityResult(PlannedActivity *models.PlannedActivity) Planne
 	}
 
 	return PlannedActivityResult{
-		ID:                   PlannedActivity.ID.String(),
-		Title:                PlannedActivity.Title,
-		Description:          stringOrDefault(PlannedActivity.Description, ""),
-		Type:                 string(PlannedActivity.Type),
-		StartTime:            PlannedActivity.StartTime.UTC(),
+		ID:                    PlannedActivity.ID.String(),
+		Title:                 PlannedActivity.Title,
+		Description:           stringOrDefault(PlannedActivity.Description, ""),
+		Type:                  string(PlannedActivity.Type),
+		StartTime:             PlannedActivity.StartTime.UTC(),
 		PlannedDistanceM:      PlannedActivity.PlannedDistanceM,
 		PlannedDurationS:      PlannedActivity.PlannedDurationS,
 		PlannedElevationGainM: PlannedActivity.PlannedElevationGainM,
 		TargetAvgSpeedMps:     PlannedActivity.TargetAvgSpeedMps,
 		TargetPowerWatt:       PlannedActivity.TargetPowerWatt,
-		MatchedActivityID:    matchedActivityId,
-		UserTrainingPlanID:   userTrainingPlanId,
-		PlanSequenceIndex:    PlannedActivity.PlanSequenceIndex,
-		CreatedAt:            PlannedActivity.CreatedAt,
-		UpdatedAt:            PlannedActivity.UpdatedAt,
+		MatchedActivityID:     matchedActivityId,
+		UserTrainingPlanID:    userTrainingPlanId,
+		PlanSequenceIndex:     PlannedActivity.PlanSequenceIndex,
+		CreatedAt:             PlannedActivity.CreatedAt,
+		UpdatedAt:             PlannedActivity.UpdatedAt,
 	}
 }
 

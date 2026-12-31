@@ -46,17 +46,19 @@ class _SignupScreenState extends State<SignupScreen> {
         password: _passwordController.text,
         name: _nameController.text.trim(),
       );
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          successSnackBar('Account created successfully! Welcome to Cadent!', context),
+          successSnackBar(
+            'Account created successfully! Welcome to Cadent!',
+            context,
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          errorSnackBar(e, 'Signup failed', context),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(errorSnackBar(e, 'Signup failed', context));
       }
     }
   }
@@ -86,7 +88,8 @@ class _SignupScreenState extends State<SignupScreen> {
                           width: 80,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                            color: Theme.of(context).colorScheme.primary
+                                .withOpacity(0.1),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Center(
@@ -136,7 +139,11 @@ class _SignupScreenState extends State<SignupScreen> {
                                 controller: _confirmPasswordController,
                                 labelText: 'Confirm Password',
                                 hintText: 'Re-enter your password',
-                                validator: (value) => Validators.confirmPassword(value, _passwordController.text),
+                                validator: (value) =>
+                                    Validators.confirmPassword(
+                                      value,
+                                      _passwordController.text,
+                                    ),
                               ),
                               AppSpacing.gapXL,
 

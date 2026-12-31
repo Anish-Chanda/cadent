@@ -22,12 +22,20 @@ class AppSpacing {
   static const EdgeInsets paddingMD = EdgeInsets.all(md);
 
   // Horizontal padding presets
-  static const EdgeInsets paddingHorizontalMD = EdgeInsets.symmetric(horizontal: md);
-  static const EdgeInsets paddingHorizontalXL = EdgeInsets.symmetric(horizontal: xl);
-  static const EdgeInsets paddingHorizontalXXL = EdgeInsets.symmetric(horizontal: xxl);
+  static const EdgeInsets paddingHorizontalMD = EdgeInsets.symmetric(
+    horizontal: md,
+  );
+  static const EdgeInsets paddingHorizontalXL = EdgeInsets.symmetric(
+    horizontal: xl,
+  );
+  static const EdgeInsets paddingHorizontalXXL = EdgeInsets.symmetric(
+    horizontal: xxl,
+  );
 
   // Vertical padding presets
-  static const EdgeInsets paddingVerticalXS = EdgeInsets.symmetric(vertical: xs);
+  static const EdgeInsets paddingVerticalXS = EdgeInsets.symmetric(
+    vertical: xs,
+  );
 
   // Common SizedBox presets (Vertical gaps)
   static const SizedBox gapXXS = SizedBox(height: xxs);
@@ -55,7 +63,9 @@ class AppSpacing {
 
   // Common BorderRadius presets
   static final BorderRadius borderRadiusMD = BorderRadius.circular(radiusMD);
-  static final BorderRadius borderRadiusFull = BorderRadius.circular(radiusFull);
+  static final BorderRadius borderRadiusFull = BorderRadius.circular(
+    radiusFull,
+  );
 
   // Icon sizes
   static const double iconXS = 16.0;

@@ -84,16 +84,29 @@ test.describe('activity retrieval', () => {
         })
       ).status(),
     ).toBe(400);
-    expect((await session.api.getStreams(id, { types: ['time'] })).status()).toBe(400);
-    expect((await session.api.getStreams(id, { lod: 'medium' })).status()).toBe(400);
     expect(
-      (await session.api.getStreams(id, { lod: 'ultra', types: ['time'] })).status(),
+      (await session.api.getStreams(id, { types: ['time'] })).status(),
+    ).toBe(400);
+    expect((await session.api.getStreams(id, { lod: 'medium' })).status()).toBe(
+      400,
+    );
+    expect(
+      (
+        await session.api.getStreams(id, { lod: 'ultra', types: ['time'] })
+      ).status(),
     ).toBe(400);
     expect(
-      (await session.api.getStreams(id, { lod: 'medium', types: ['heartrate'] })).status(),
+      (
+        await session.api.getStreams(id, {
+          lod: 'medium',
+          types: ['heartrate'],
+        })
+      ).status(),
     ).toBe(400);
     expect(
-      (await session.api.getStreams(id, { lod: 'full', types: ['time'] })).status(),
+      (
+        await session.api.getStreams(id, { lod: 'full', types: ['time'] })
+      ).status(),
     ).toBe(501);
   });
 
@@ -113,7 +126,9 @@ test.describe('activity retrieval', () => {
     });
   });
 
-  test('isolates activities and streams between users', async ({ createSession }) => {
+  test('isolates activities and streams between users', async ({
+    createSession,
+  }) => {
     const userOne = await createSession();
     const userTwo = await createSession();
 

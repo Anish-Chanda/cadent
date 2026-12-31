@@ -28,21 +28,22 @@ class RecordingController extends ChangeNotifier {
   Future<bool> startRecording({BuildContext? context}) async {
     try {
       // Check location permissions first
-      final hasPermission = await LocationPermissionService.requestLocationPermission(
-        context: context,
-      );
+      final hasPermission =
+          await LocationPermissionService.requestLocationPermission(
+            context: context,
+          );
       if (!hasPermission) return false;
 
       // Preserve activity type when starting a new recording
       final currentActivityType = _model.activityType;
       _resetModel();
-      
+
       // Restore the activity type before updating state to avoid notifying with wrong type
       _model = _model.copyWith(activityType: currentActivityType);
-      
+
       _updateModelState(RecordingState.recording);
       _setStartTime(DateTime.now());
-      
+
       log('Started recording: ${_model.activityType.displayName}');
 
       // Start the timer for elapsed time
@@ -61,7 +62,7 @@ class RecordingController extends ChangeNotifier {
   /// Pauses the current recording
   void pauseRecording() {
     if (!_model.isRecording) return;
-    
+
     _updateModelState(RecordingState.paused);
     notifyListeners();
   }
@@ -69,7 +70,7 @@ class RecordingController extends ChangeNotifier {
   /// Resumes a paused recording
   void resumeRecording() {
     if (!_model.isPaused) return;
-    
+
     _updateModelState(RecordingState.recording);
     notifyListeners();
   }
@@ -84,8 +85,10 @@ class RecordingController extends ChangeNotifier {
 
     // Move to completed state for final review
     _updateModelState(RecordingState.completed);
-    
-    log('Recording finished: ${_model.activityType.displayName} - ${_model.formattedTime} - ${_model.totalDistanceMeters.toStringAsFixed(0)}m - ${_model.positions.length} GPS points');
+
+    log(
+      'Recording finished: ${_model.activityType.displayName} - ${_model.formattedTime} - ${_model.totalDistanceMeters.toStringAsFixed(0)}m - ${_model.positions.length} GPS points',
+    );
   }
 
   /// Gets the activity data for saving (only available in completed state)
@@ -125,16 +128,16 @@ class RecordingController extends ChangeNotifier {
   /// Resume recording from completed state (go back to paused state)
   Future<void> resumeFromFinished() async {
     if (!_model.isCompleted) return;
-    
+
     // Move back to paused state so user can resume or make changes
     _updateModelState(RecordingState.paused);
-    
+
     // Restart the timer to continue tracking elapsed time
     _startTimer();
-    
+
     // Restart GPS location tracking so we can continue recording when they hit resume
     await _startLocationTracking();
-    
+
     log('Resumed from finished: ${_model.activityType.displayName}');
   }
 
@@ -171,14 +174,12 @@ class RecordingController extends ChangeNotifier {
     _timer = null;
   }
 
-
-
   /// Starts GPS location tracking with optimized settings
   Future<void> _startLocationTracking() async {
     _stopLocationTracking(); // Ensure no duplicate streams
 
     final locationSettings = _createLocationSettings();
-    
+
     try {
       final positionStream = Geolocator.getPositionStream(
         locationSettings: locationSettings,
@@ -203,7 +204,7 @@ class RecordingController extends ChangeNotifier {
 
   /// Creates optimized location settings based on platform
   /// Configured for ~1Hz recording like bike computers and running watches
-  /// 
+  ///
   /// Android: 1Hz updates via intervalDuration
   /// iOS: 1-5Hz updates (native GPS rate) since iOS doesn't support intervalDuration
   LocationSettings _createLocationSettings() {
@@ -220,15 +221,20 @@ class RecordingController extends ChangeNotifier {
     } else if (Platform.isIOS) {
       return AppleSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 0, // No distance filter - iOS will use native GPS rate (1-5Hz)
+        distanceFilter:
+            0, // No distance filter - iOS will use native GPS rate (1-5Hz)
         pauseLocationUpdatesAutomatically: false,
         showBackgroundLocationIndicator: true,
       );
     } else {
       // Only Android and iOS are supported for GPS tracking
-      throw UnsupportedError('GPS tracking is only supported on Android and iOS platforms');
+      throw UnsupportedError(
+        'GPS tracking is only supported on Android and iOS platforms',
+      );
     }
-  }  /// Handles new GPS location updates
+  }
+
+  /// Handles new GPS location updates
   void _onLocationUpdate(Position position) {
     if (!_model.isRecording) return;
 
@@ -265,6 +271,7 @@ class RecordingController extends ChangeNotifier {
 
   /// Checks if the current recording has meaningful data
   bool hasMinimumData() {
-    return _model.pointsCount >= 2 && _model.totalDistanceMeters > 10; // At least 10 meters
+    return _model.pointsCount >= 2 &&
+        _model.totalDistanceMeters > 10; // At least 10 meters
   }
 }

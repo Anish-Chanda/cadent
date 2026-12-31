@@ -44,8 +44,8 @@ class SettingsService {
   Future<bool> saveName(String newName) async {
     try {
       final response = await HttpClient.instance.dio.patch(
-        '/api/v1/user', 
-        data: {'name': newName}
+        '/api/v1/user',
+        data: {'name': newName},
       );
 
       return response.statusCode == 200;

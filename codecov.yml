@@ -1,0 +1,51 @@
+coverage:
+  precision: 2
+  round: down
+  range: "60...100"
+  status:
+    project:
+      default:
+        target: auto
+        threshold: 1%
+        base: auto
+    patch:
+      default:
+        target: auto
+        threshold: 5%
+
+fixes:
+  - "github.com/anish-chanda/cadent/::"
+  - "lib/::app/lib/"
+  - "src/::web/src/"
+
+flags:
+  backend:
+    paths:
+      - backend/
+    carryforward: true
+  web:
+    paths:
+      - web/src/
+    carryforward: true
+  app:
+    paths:
+      - app/lib/
+    carryforward: true
+
+comment:
+  layout: "diff, flags, files"
+  behavior: default
+  require_changes: false
+
+ignore:
+  - "**/node_modules/**"
+  - "**/build/**"
+  - "**/.dart_tool/**"
+  - "**/coverage/**"
+  - "app/test/**"
+  - "tests/**"
+  - "web/src/routeTree.gen.ts"
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/*_test.go"
+  - "**/*.mocks.dart"

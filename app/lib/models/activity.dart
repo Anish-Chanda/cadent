@@ -80,10 +80,7 @@ class Coordinate {
   final double lat;
   final double lon;
 
-  Coordinate({
-    required this.lat,
-    required this.lon,
-  });
+  Coordinate({required this.lat, required this.lon});
 
   factory Coordinate.fromJson(Map<String, dynamic> json) {
     return Coordinate(
@@ -133,17 +130,29 @@ class Activity {
   factory Activity.fromJson(Map<String, dynamic> json) {
     return Activity(
       id: json['id'] as String,
-      title: (json['title'] as String).isNotEmpty ? json['title'] as String : 'Untitled Activity',
+      title: (json['title'] as String).isNotEmpty
+          ? json['title'] as String
+          : 'Untitled Activity',
       description: (json['description'] as String? ?? ''),
       activityType: json['type'] as String,
       perceivedEffort: json['perceived_effort'] as int?,
       startTime: DateTime.parse(json['start_time'] as String),
-      endTime: json['end_time'] != null ? DateTime.parse(json['end_time'] as String) : null,
-      stats: json['stats'] != null ? ActivityStats.fromJson(json['stats'] as Map<String, dynamic>) : null,
+      endTime: json['end_time'] != null
+          ? DateTime.parse(json['end_time'] as String)
+          : null,
+      stats: json['stats'] != null
+          ? ActivityStats.fromJson(json['stats'] as Map<String, dynamic>)
+          : null,
       polyline: json['polyline'] as String?,
-      bbox: json['bbox'] != null ? BoundingBox.fromJson(json['bbox'] as Map<String, dynamic>) : null,
-      start: json['start'] != null ? Coordinate.fromJson(json['start'] as Map<String, dynamic>) : null,
-      end: json['end'] != null ? Coordinate.fromJson(json['end'] as Map<String, dynamic>) : null,
+      bbox: json['bbox'] != null
+          ? BoundingBox.fromJson(json['bbox'] as Map<String, dynamic>)
+          : null,
+      start: json['start'] != null
+          ? Coordinate.fromJson(json['start'] as Map<String, dynamic>)
+          : null,
+      end: json['end'] != null
+          ? Coordinate.fromJson(json['end'] as Map<String, dynamic>)
+          : null,
       processingVer: json['processing_ver'] as int,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
@@ -175,8 +184,9 @@ class Activity {
   double get distanceKm => stats?.derived.distanceKm ?? 0.0;
   double get distanceMiles => stats?.derived.distanceMiles ?? 0.0;
 
-  String get formattedDistance =>
-      isMetric ? distanceKm.toStringAsFixed(2) : distanceMiles.toStringAsFixed(2);
+  String get formattedDistance => isMetric
+      ? distanceKm.toStringAsFixed(2)
+      : distanceMiles.toStringAsFixed(2);
   String get distanceUnit => isMetric ? 'km' : 'mi';
 
   String get formattedElevation {
@@ -185,6 +195,7 @@ class Activity {
         ? '${stats!.elevationGainM}'
         : (stats!.elevationGainM * 3.28).toStringAsFixed(2);
   }
+
   String get elevationUnit => isMetric ? 'm' : 'ft';
 
   String get formattedDuration {
@@ -211,6 +222,6 @@ class Activity {
     final seconds = (paceSec % 60).round();
     return '$minutes:${seconds.toString().padLeft(2, '0')}';
   }
-  String get paceUnit => isMetric ? '/km' : '/mi';
 
+  String get paceUnit => isMetric ? '/km' : '/mi';
 }

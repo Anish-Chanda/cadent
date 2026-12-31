@@ -1,4 +1,5 @@
 import 'dart:developer';
+
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
@@ -8,23 +9,19 @@ import '../services/settings_service.dart';
 import '../models/user_profile.dart';
 import '../models/user.dart';
 
-enum AuthStatus {
-  unknown,
-  authenticated,
-  unauthenticated,
-}
+enum AuthStatus { unknown, authenticated, unauthenticated }
 
 class AuthProvider with ChangeNotifier {
   final AuthService _authService = AuthService.instance;
   final SettingsService _settingsService = SettingsService.instance;
   AuthProvider._();
-  
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-  
+
   AuthStatus _status = AuthStatus.unknown;
   AuthStatus get status => _status;
-  
+
   String _serverUrl = '';
   String get serverUrl => _serverUrl;
 
@@ -72,7 +69,7 @@ class AuthProvider with ChangeNotifier {
 
     try {
       final userData = await _authService.getUserProfile();
-      
+
       if (userData != null) {
         log('User is authenticated, setting user data...');
         _currentUser = User(
@@ -81,7 +78,9 @@ class AuthProvider with ChangeNotifier {
           name: userData['name'] as String,
         );
         _status = AuthStatus.authenticated;
-        log('Loaded user profile: ${_currentUser!.name} (${_currentUser!.email})');
+        log(
+          'Loaded user profile: ${_currentUser!.name} (${_currentUser!.email})',
+        );
       } else {
         log('User is not authenticated, clearing user data...');
         _setUnauthenticated();
@@ -139,13 +138,13 @@ class AuthProvider with ChangeNotifier {
 
     try {
       await _authService.login(email: email, password: password);
-      
+
       // Create a temporary user with the email - profile will be loaded right after
       _currentUser = User(id: '', email: email, name: '');
-      
+
       // Load complete user profile data
       await _loadUserProfile();
-      
+
       _isLoading = false;
       notifyListeners();
     } catch (e) {
@@ -155,7 +154,11 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<String> signUp({required String email, required String password, required String name}) async {
+  Future<String> signUp({
+    required String email,
+    required String password,
+    required String name,
+  }) async {
     log('Starting signup for email: $email');
     _isLoading = true;
     notifyListeners();
@@ -167,11 +170,11 @@ class AuthProvider with ChangeNotifier {
         name: name,
       );
       log('Signup successful, userId: $userId. Now logging in...');
-      
+
       // After successful signup, automatically log the user in
       await _authService.login(email: email, password: password);
       log('Auto-login after signup successful');
-      
+
       _currentUser = User(id: userId, email: email, name: name);
       _status = AuthStatus.authenticated;
       _isLoading = false;
@@ -220,7 +223,7 @@ class AuthProvider with ChangeNotifier {
         name: name,
         email: email,
       );
-      
+
       if (updatedProfile != null) {
         _currentUser = User(
           id: updatedProfile.id,

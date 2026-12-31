@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dart:convert';
+
 import '../models/app_settings.dart';
 
 class AppSettingsProvider extends ChangeNotifier {
@@ -10,7 +12,7 @@ class AppSettingsProvider extends ChangeNotifier {
   AppSettingsModel get settings => _settings;
   String get metricUnit => _settings.metricUnit;
   String get themeMode => _settings.themeMode;
-  
+
   // Convenience getters using model features
   bool get isMetric => _settings.isMetric;
   bool get isDarkMode => _settings.isDarkMode;

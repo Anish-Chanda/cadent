@@ -5,10 +5,16 @@ import {
 } from '../../lib/factories';
 import { test, expect } from '../../lib/fixtures';
 import { expectActivityShape, expectJson } from '../../lib/assertions';
-import type { ActivityResult, CreateActivityRequest, Sample } from '../../lib/types';
+import type {
+  ActivityResult,
+  CreateActivityRequest,
+  Sample,
+} from '../../lib/types';
 
 test.describe('activity creation', () => {
-  test('creates a campus loop activity with calculated metrics', async ({ session }) => {
+  test('creates a campus loop activity with calculated metrics', async ({
+    session,
+  }) => {
     test.slow();
 
     const payload = loadActivityFixture('campus_loop_220pts.json');
@@ -36,7 +42,9 @@ test.describe('activity creation', () => {
     expect(activity.stats.elevation_loss_m).toBeLessThan(25);
   });
 
-  test('creates an afternoon run with calculated metrics', async ({ session }) => {
+  test('creates an afternoon run with calculated metrics', async ({
+    session,
+  }) => {
     test.slow();
 
     const payload = loadActivityFixture('afternoon_run.json');

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/recording_session_model.dart';
 import '../../utils/app_spacing.dart';
 
@@ -30,7 +31,10 @@ class RecordingControlPanel extends StatelessWidget {
         height: 60,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [theme.colorScheme.primary, theme.colorScheme.primaryContainer],
+            colors: [
+              theme.colorScheme.primary,
+              theme.colorScheme.primaryContainer,
+            ],
           ),
           borderRadius: BorderRadius.circular(30),
         ),
@@ -76,7 +80,10 @@ class RecordingControlPanel extends StatelessWidget {
                 ),
                 child: Text(
                   'Pause',
-                  style: TextStyle(fontSize: 16, color: theme.colorScheme.onSecondary),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: theme.colorScheme.onSecondary,
+                  ),
                 ),
               ),
             ),
@@ -100,7 +107,10 @@ class RecordingControlPanel extends StatelessWidget {
                 ),
                 child: Text(
                   'Finish',
-                  style: TextStyle(fontSize: 16, color: theme.colorScheme.onError),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: theme.colorScheme.onError,
+                  ),
                 ),
               ),
             ),
@@ -117,7 +127,10 @@ class RecordingControlPanel extends StatelessWidget {
               height: 60,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [theme.colorScheme.primary, theme.colorScheme.primaryContainer],
+                  colors: [
+                    theme.colorScheme.primary,
+                    theme.colorScheme.primaryContainer,
+                  ],
                 ),
                 borderRadius: BorderRadius.circular(30),
               ),
@@ -132,7 +145,10 @@ class RecordingControlPanel extends StatelessWidget {
                 ),
                 child: Text(
                   'Resume',
-                  style: TextStyle(fontSize: 16, color: theme.colorScheme.onPrimary),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: theme.colorScheme.onPrimary,
+                  ),
                 ),
               ),
             ),
@@ -156,7 +172,10 @@ class RecordingControlPanel extends StatelessWidget {
                 ),
                 child: Text(
                   'Finish',
-                  style: TextStyle(fontSize: 16, color: theme.colorScheme.onError),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: theme.colorScheme.onError,
+                  ),
                 ),
               ),
             ),
@@ -177,7 +196,9 @@ class RecordingControlPanel extends StatelessWidget {
         ),
         child: Text(
           'Activity completed. Use the finish screen to save or continue recording.',
-          style: theme.textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontStyle: FontStyle.italic,
+          ),
           textAlign: TextAlign.center,
         ),
       );

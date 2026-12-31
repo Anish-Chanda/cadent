@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_size.dart';
 
@@ -7,11 +8,7 @@ class AuthHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  const AuthHeader({
-    super.key,
-    required this.title,
-    this.subtitle,
-  });
+  const AuthHeader({super.key, required this.title, this.subtitle});
 
   @override
   Widget build(BuildContext context) {

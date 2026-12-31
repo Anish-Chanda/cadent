@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/recording_session_model.dart';
 import '../../utils/app_spacing.dart';
 
@@ -33,7 +34,11 @@ class RecordingStatusBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppSpacing.radiusXL),
             ),
             child: IconButton(
-              icon: Icon(Icons.arrow_back, color: Theme.of(context).iconTheme.color, size: AppSpacing.iconSM),
+              icon: Icon(
+                Icons.arrow_back,
+                color: Theme.of(context).iconTheme.color,
+                size: AppSpacing.iconSM,
+              ),
               onPressed: onBack,
               padding: EdgeInsets.zero,
             ),
@@ -73,7 +78,11 @@ class RecordingStatusBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppSpacing.radiusXL),
               ),
               child: IconButton(
-                icon: Icon(Icons.delete, color: Theme.of(context).colorScheme.error, size: AppSpacing.iconSM),
+                icon: Icon(
+                  Icons.delete,
+                  color: Theme.of(context).colorScheme.error,
+                  size: AppSpacing.iconSM,
+                ),
                 onPressed: onDiscard,
                 padding: EdgeInsets.zero,
               ),

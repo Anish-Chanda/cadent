@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+
 import '../models/activity.dart';
 import '../utils/polyline_decoder.dart';
 import '../utils/app_spacing.dart';
 import '../utils/app_text_size.dart';
 import '../screens/activity_detail_screen.dart';
 import '../providers/app_settings_provider.dart';
+
 import 'package:provider/provider.dart';
 
 class ActivityCard extends StatelessWidget {
@@ -16,7 +18,9 @@ class ActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activity = this.activity.withIsMetric(context.read<AppSettingsProvider>().isMetric);
+    final activity = this.activity.withIsMetric(
+      context.read<AppSettingsProvider>().isMetric,
+    );
     return GestureDetector(
       onTap: () {
         Navigator.of(context).push(
@@ -26,11 +30,11 @@ class ActivityCard extends StatelessWidget {
         );
       },
       child: Card(
-        margin: AppSpacing.paddingHorizontalMD.add(AppSpacing.paddingVerticalXS),
-        elevation: AppSpacing.elevationXS,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppSpacing.borderRadiusMD,
+        margin: AppSpacing.paddingHorizontalMD.add(
+          AppSpacing.paddingVerticalXS,
         ),
+        elevation: AppSpacing.elevationXS,
+        shape: RoundedRectangleBorder(borderRadius: AppSpacing.borderRadiusMD),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -40,10 +44,7 @@ class ActivityCard extends StatelessWidget {
                 topLeft: Radius.circular(AppSpacing.radiusMD),
                 topRight: Radius.circular(AppSpacing.radiusMD),
               ),
-              child: SizedBox(
-                height: 200,
-                child: _buildMap(context),
-              ),
+              child: SizedBox(height: 200, child: _buildMap(context)),
             ),
             // Content section
             Padding(
@@ -66,7 +67,8 @@ class ActivityCard extends StatelessWidget {
                         context: context,
                         icon: Icons.straighten,
                         label: 'Distance',
-                        value: '${activity.formattedDistance} ${activity.distanceUnit}',
+                        value:
+                            '${activity.formattedDistance} ${activity.distanceUnit}',
                       ),
                       // Flexible space for center alignment
                       Expanded(
@@ -75,7 +77,8 @@ class ActivityCard extends StatelessWidget {
                             context: context,
                             icon: Icons.terrain,
                             label: 'Elevation',
-                            value: '${activity.formattedElevation} ${activity.elevationUnit}',
+                            value:
+                                '${activity.formattedElevation} ${activity.elevationUnit}',
                           ),
                         ),
                       ),
@@ -101,15 +104,19 @@ class ActivityCard extends StatelessWidget {
     // Default center if no coordinates available
     LatLng center = const LatLng(43.65107, 7.22560); // Nice, France default
     List<LatLng> polylinePoints = [];
-    
+
     // If we have a polyline, decode it
     if (activity.polyline != null && activity.polyline!.isNotEmpty) {
       try {
         final decoded = PolylineDecoder.decode(activity.polyline!);
-        polylinePoints = decoded.map((point) => LatLng(point.latitude, point.longitude)).toList();
-        
+        polylinePoints = decoded
+            .map((point) => LatLng(point.latitude, point.longitude))
+            .toList();
+
         if (polylinePoints.isNotEmpty) {
-          center = polylinePoints[polylinePoints.length ~/ 2]; // Use middle point as center
+          center =
+              polylinePoints[polylinePoints.length ~/
+                  2]; // Use middle point as center
         }
       } catch (e) {
         // If polyline decoding fails, try to use start coordinates
@@ -174,14 +181,23 @@ class ActivityCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStat({required BuildContext context, required IconData icon, required String label, required String value}) {
+  Widget _buildStat({
+    required BuildContext context,
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
     return Column(
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: AppSpacing.iconXS, color: Theme.of(context).colorScheme.outline),
+            Icon(
+              icon,
+              size: AppSpacing.iconXS,
+              color: Theme.of(context).colorScheme.outline,
+            ),
             AppSpacing.gapHorizontalXXS,
             Text(
               label,

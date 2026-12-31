@@ -9,13 +9,19 @@ import 'package:cadent/services/http_client.dart';
 class MockingInterceptor extends Interceptor {
   final Map<String, _MockReply> replies = {};
 
-  void reply(String method, String path, {
+  void reply(
+    String method,
+    String path, {
     required int statusCode,
     dynamic data,
     String? statusMessage,
   }) {
     final key = '${method.toUpperCase()} $path';
-    replies[key] = _MockReply(statusCode: statusCode, data: data, statusMessage: statusMessage);
+    replies[key] = _MockReply(
+      statusCode: statusCode,
+      data: data,
+      statusMessage: statusMessage,
+    );
   }
 
   void throwError(String method, String path, DioException error) {
@@ -60,11 +66,12 @@ class _MockReply {
   final String? statusMessage;
   final DioException? error;
 
-  _MockReply({required this.statusCode, this.data, this.statusMessage}) : error = null;
+  _MockReply({required this.statusCode, this.data, this.statusMessage})
+    : error = null;
   _MockReply.throwing(this.error)
-      : statusCode = null,
-        data = null,
-        statusMessage = null;
+    : statusCode = null,
+      data = null,
+      statusMessage = null;
 }
 
 void main() {
@@ -74,7 +81,10 @@ void main() {
   setUpAll(() async {
     tempDir = await Directory.systemTemp.createTemp('auth_service_test_');
     // Initialize the shared HttpClient with a deterministic cookie dir to avoid platform channels.
-    await HttpClient.instance.init(baseUrl: 'http://localhost', testCookieDir: tempDir.path);
+    await HttpClient.instance.init(
+      baseUrl: 'http://localhost',
+      testCookieDir: tempDir.path,
+    );
 
     // Replace any existing interceptors with our mocking interceptor.
     HttpClient.instance.dio.interceptors.clear();
@@ -96,13 +106,15 @@ void main() {
 
   group('AuthService.signup', () {
     test('returns userId on 201 and success true', () async {
-      interceptor.reply('POST', '/api/signup', statusCode: 201, data: {
-        'success': true,
-        'user_id': 'u1',
-      });
+      interceptor.reply(
+        'POST',
+        '/api/signup',
+        statusCode: 201,
+        data: {'success': true, 'user_id': 'u1'},
+      );
 
       final userId = await AuthService.instance.signup(
-        email: 'user@example.com', 
+        email: 'user@example.com',
         password: 'pw',
         name: 'Test User',
       );
@@ -110,13 +122,16 @@ void main() {
     });
 
     test('throws when 201 but missing/invalid payload', () async {
-      interceptor.reply('POST', '/api/signup', statusCode: 201, data: {
-        'success': false,
-      });
+      interceptor.reply(
+        'POST',
+        '/api/signup',
+        statusCode: 201,
+        data: {'success': false},
+      );
 
       expect(
         () => AuthService.instance.signup(
-          email: 'user@example.com', 
+          email: 'user@example.com',
           password: 'pw',
           name: 'Test User',
         ),
@@ -125,13 +140,17 @@ void main() {
     });
 
     test('throws when non-201 status', () async {
-      interceptor.reply('POST', '/api/signup', statusCode: 400, statusMessage: 'Bad Request', data: {
-        'error': 'invalid',
-      });
+      interceptor.reply(
+        'POST',
+        '/api/signup',
+        statusCode: 400,
+        statusMessage: 'Bad Request',
+        data: {'error': 'invalid'},
+      );
 
       expect(
         () => AuthService.instance.signup(
-          email: 'user@example.com', 
+          email: 'user@example.com',
           password: 'pw',
           name: 'Test User',
         ),
@@ -142,16 +161,31 @@ void main() {
 
   group('AuthService.login', () {
     test('completes on 200', () async {
-      interceptor.reply('POST', '/api/auth/local/login?session=1', statusCode: 200);
+      interceptor.reply(
+        'POST',
+        '/api/auth/local/login?session=1',
+        statusCode: 200,
+      );
 
-      await AuthService.instance.login(email: 'user@example.com', password: 'pw');
+      await AuthService.instance.login(
+        email: 'user@example.com',
+        password: 'pw',
+      );
     });
 
     test('throws on non-200', () async {
-      interceptor.reply('POST', '/api/auth/local/login?session=1', statusCode: 401, statusMessage: 'Unauthorized');
+      interceptor.reply(
+        'POST',
+        '/api/auth/local/login?session=1',
+        statusCode: 401,
+        statusMessage: 'Unauthorized',
+      );
 
       expect(
-        () => AuthService.instance.login(email: 'user@example.com', password: 'pw'),
+        () => AuthService.instance.login(
+          email: 'user@example.com',
+          password: 'pw',
+        ),
         throwsA(isA<Exception>()),
       );
     });
@@ -159,11 +193,16 @@ void main() {
 
   group('AuthService.getUserProfile', () {
     test('returns user data on 200', () async {
-      interceptor.reply('GET', '/api/v1/user', statusCode: 200, data: {
-        'id': 'user123',
-        'email': 'user@example.com',
-        'name': 'Test User',
-      });
+      interceptor.reply(
+        'GET',
+        '/api/v1/user',
+        statusCode: 200,
+        data: {
+          'id': 'user123',
+          'email': 'user@example.com',
+          'name': 'Test User',
+        },
+      );
 
       final result = await AuthService.instance.getUserProfile();
       expect(result, isNotNull);
@@ -172,14 +211,24 @@ void main() {
     });
 
     test('returns null on 401 unauthorized', () async {
-      interceptor.reply('GET', '/api/v1/user', statusCode: 401, statusMessage: 'Unauthorized');
+      interceptor.reply(
+        'GET',
+        '/api/v1/user',
+        statusCode: 401,
+        statusMessage: 'Unauthorized',
+      );
 
       final result = await AuthService.instance.getUserProfile();
       expect(result, isNull);
     });
 
     test('returns null on 403 forbidden', () async {
-      interceptor.reply('GET', '/api/v1/user', statusCode: 403, statusMessage: 'Forbidden');
+      interceptor.reply(
+        'GET',
+        '/api/v1/user',
+        statusCode: 403,
+        statusMessage: 'Forbidden',
+      );
 
       final result = await AuthService.instance.getUserProfile();
       expect(result, isNull);
@@ -204,7 +253,9 @@ void main() {
   group('AuthService.logout', () {
     test('clears persisted cookies', () async {
       final uri = Uri.parse('http://localhost');
-      await HttpClient.instance.cookieJar.saveFromResponse(uri, [Cookie('a', 'b')]);
+      await HttpClient.instance.cookieJar.saveFromResponse(uri, [
+        Cookie('a', 'b'),
+      ]);
 
       var loaded = await HttpClient.instance.cookieJar.loadForRequest(uri);
       expect(loaded, isNotEmpty);

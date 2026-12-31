@@ -6,7 +6,9 @@ import type { CalendarResponse, PlannedActivityResult } from '../../lib/types';
 const APRIL_START = '2026-04-01';
 const APRIL_END = '2026-04-30';
 
-async function getPlannedActivity(session: TestSession): Promise<PlannedActivityResult> {
+async function getPlannedActivity(
+  session: TestSession,
+): Promise<PlannedActivityResult> {
   const response = await session.api.getCalendar(APRIL_START, APRIL_END);
   expect(response.status()).toBe(200);
   const calendar = await expectJson<CalendarResponse>(response);
@@ -15,7 +17,9 @@ async function getPlannedActivity(session: TestSession): Promise<PlannedActivity
 }
 
 test.describe('planned activity nullable field clearing', () => {
-  test('clears nullable fields to null and then to empty/zero values', async ({ session }) => {
+  test('clears nullable fields to null and then to empty/zero values', async ({
+    session,
+  }) => {
     const create = await session.api.createPlannedActivity(
       createPlannedActivityPayload({
         title: 'Full Detail Ride',
@@ -70,7 +74,9 @@ test.describe('planned activity nullable field clearing', () => {
       target_avg_speed_mps: null,
       target_power_watt: null,
     });
-    expect((await getPlannedActivity(session)).start_time).toContain('2026-04-15');
+    expect((await getPlannedActivity(session)).start_time).toContain(
+      '2026-04-15',
+    );
 
     const repopulate = await session.api.updatePlannedActivity({
       id,
@@ -118,7 +124,9 @@ test.describe('planned activity nullable field clearing', () => {
       target_avg_speed_mps: 0,
       target_power_watt: 0,
     });
-    expect((await getPlannedActivity(session)).start_time).toContain('2026-04-15');
+    expect((await getPlannedActivity(session)).start_time).toContain(
+      '2026-04-15',
+    );
 
     await expectJsonError(
       await session.api.updatePlannedActivity({ id, title: null }),

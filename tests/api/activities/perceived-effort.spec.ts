@@ -1,10 +1,16 @@
 import { createActivityPayload } from '../../lib/factories';
 import { test, expect } from '../../lib/fixtures';
-import { expectJson, expectTextError, UUID_PATTERN } from '../../lib/assertions';
+import {
+  expectJson,
+  expectTextError,
+  UUID_PATTERN,
+} from '../../lib/assertions';
 import type { ActivityResult, GetActivitiesResponse } from '../../lib/types';
 
 test.describe('perceived effort', () => {
-  test('creates activities across the valid effort range', async ({ session }) => {
+  test('creates activities across the valid effort range', async ({
+    session,
+  }) => {
     const cases = [
       { effort: 1, title: 'Minimum Effort Bike' },
       { effort: 7, title: 'Valid Effort Run' },
@@ -29,9 +35,14 @@ test.describe('perceived effort', () => {
     }
   });
 
-  test('treats omitted and explicit-null effort as null', async ({ session }) => {
+  test('treats omitted and explicit-null effort as null', async ({
+    session,
+  }) => {
     const omitted = await session.api.createActivity(
-      createActivityPayload({ activity_type: 'road_biking', title: 'No Effort Specified' }),
+      createActivityPayload({
+        activity_type: 'road_biking',
+        title: 'No Effort Specified',
+      }),
     );
     expect(omitted.status()).toBe(201);
     const omittedBody = await expectJson<ActivityResult>(omitted);
@@ -61,7 +72,11 @@ test.describe('perceived effort', () => {
         }),
       );
 
-      await expectTextError(response, 400, 'perceived_effort must be between 1 and 10');
+      await expectTextError(
+        response,
+        400,
+        'perceived_effort must be between 1 and 10',
+      );
     }
   });
 
@@ -81,11 +96,18 @@ test.describe('perceived effort', () => {
     );
 
     const withEffortId = (await expectJson<ActivityResult>(withEffort)).id;
-    const withoutEffortId = (await expectJson<ActivityResult>(withoutEffort)).id;
+    const withoutEffortId = (await expectJson<ActivityResult>(withoutEffort))
+      .id;
 
-    const list = await expectJson<GetActivitiesResponse>(await session.api.listActivities());
-    const effortActivity = list.activities.find((activity) => activity.id === withEffortId);
-    const nullActivity = list.activities.find((activity) => activity.id === withoutEffortId);
+    const list = await expectJson<GetActivitiesResponse>(
+      await session.api.listActivities(),
+    );
+    const effortActivity = list.activities.find(
+      (activity) => activity.id === withEffortId,
+    );
+    const nullActivity = list.activities.find(
+      (activity) => activity.id === withoutEffortId,
+    );
 
     expect(effortActivity?.title).toBe('Valid Effort Run');
     expect(effortActivity?.perceived_effort).toBe(7);

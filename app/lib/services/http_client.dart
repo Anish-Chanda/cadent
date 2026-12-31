@@ -29,7 +29,8 @@ class HttpClient {
   Future<void> init({required String baseUrl, String? testCookieDir}) async {
     if (!cookieJarInitialized) {
       //figure out cookie path
-      cookiePath = testCookieDir ??
+      cookiePath =
+          testCookieDir ??
           (await (() async {
             final appDocDir = await getApplicationDocumentsDirectory();
             return '${appDocDir.path}/.cookies/';
