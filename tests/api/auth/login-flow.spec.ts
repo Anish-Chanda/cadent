@@ -1,13 +1,22 @@
 import { createUserData } from '../../lib/factories';
 import { test, expect } from '../../lib/fixtures';
-import { expectJson, expectJwtCookie, UUID_PATTERN } from '../../lib/assertions';
+import {
+  expectJson,
+  expectJwtCookie,
+  UUID_PATTERN,
+} from '../../lib/assertions';
 import type { UserResponse } from '../../lib/types';
 
 test.describe('login flow', () => {
-  test('logs in and sets a persistent HttpOnly JWT cookie', async ({ createSession }) => {
+  test('logs in and sets a persistent HttpOnly JWT cookie', async ({
+    createSession,
+  }) => {
     const session = await createSession({}, { login: false });
 
-    const response = await session.api.login(session.user.email, session.user.password);
+    const response = await session.api.login(
+      session.user.email,
+      session.user.password,
+    );
     expect(response.status()).toBe(200);
     await expectJwtCookie(session.context);
 
@@ -26,7 +35,10 @@ test.describe('login flow', () => {
   }) => {
     const session = await createSession();
 
-    const wrongPassword = await session.api.login(session.user.email, 'wrongpassword');
+    const wrongPassword = await session.api.login(
+      session.user.email,
+      'wrongpassword',
+    );
     expect(wrongPassword.status()).toBe(401);
 
     const unknownUser = await session.api.login(
@@ -74,8 +86,12 @@ test.describe('login flow', () => {
     expect((await anonymousApi.login(email, password)).status()).toBe(200);
   });
 
-  test('treats email case-insensitively and trims whitespace', async ({ anonymousApi }) => {
-    const user = createUserData({ email: `CaseLogin-${createUserData().email}` });
+  test('treats email case-insensitively and trims whitespace', async ({
+    anonymousApi,
+  }) => {
+    const user = createUserData({
+      email: `CaseLogin-${createUserData().email}`,
+    });
 
     expect(
       (
@@ -87,10 +103,20 @@ test.describe('login flow', () => {
       ).status(),
     ).toBe(201);
 
-    expect((await anonymousApi.login(user.email.toLowerCase(), user.password)).status()).toBe(200);
-    expect((await anonymousApi.login(user.email.toUpperCase(), user.password)).status()).toBe(200);
+    expect(
+      (
+        await anonymousApi.login(user.email.toLowerCase(), user.password)
+      ).status(),
+    ).toBe(200);
+    expect(
+      (
+        await anonymousApi.login(user.email.toUpperCase(), user.password)
+      ).status(),
+    ).toBe(200);
 
-    const trimmedUser = createUserData({ email: `  trimlogin-${createUserData().email}  ` });
+    const trimmedUser = createUserData({
+      email: `  trimlogin-${createUserData().email}  `,
+    });
     expect(
       (
         await anonymousApi.signup({
@@ -101,7 +127,9 @@ test.describe('login flow', () => {
       ).status(),
     ).toBe(201);
     expect(
-      (await anonymousApi.login(trimmedUser.email.trim(), trimmedUser.password)).status(),
+      (
+        await anonymousApi.login(trimmedUser.email.trim(), trimmedUser.password)
+      ).status(),
     ).toBe(200);
   });
 

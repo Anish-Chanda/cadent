@@ -1,6 +1,7 @@
 // test/services/http_client_test.dart
 
 import 'dart:io';
+
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:cadent/services/http_client.dart';
@@ -45,18 +46,24 @@ void main() {
   });
 
   group('HttpClient Tests', () {
-    test('init should correctly configure Dio and CookieJar with testCookieDir', () async {
-      // Act
-      await httpClient.init(baseUrl: baseUrl, testCookieDir: tempDir.path);
+    test(
+      'init should correctly configure Dio and CookieJar with testCookieDir',
+      () async {
+        // Act
+        await httpClient.init(baseUrl: baseUrl, testCookieDir: tempDir.path);
 
-      // Assert
-      expect(httpClient.dio, isA<Dio>());
-      expect(httpClient.dio.options.baseUrl, baseUrl);
-      expect(httpClient.dio.options.headers[HttpHeaders.contentTypeHeader], 'application/json');
-      expect(httpClient.dio.interceptors, isNotEmpty);
-      expect(httpClient.cookiePath, tempDir.path);
-      expect(httpClient.cookieJarInitialized, isTrue);
-    });
+        // Assert
+        expect(httpClient.dio, isA<Dio>());
+        expect(httpClient.dio.options.baseUrl, baseUrl);
+        expect(
+          httpClient.dio.options.headers[HttpHeaders.contentTypeHeader],
+          'application/json',
+        );
+        expect(httpClient.dio.interceptors, isNotEmpty);
+        expect(httpClient.cookiePath, tempDir.path);
+        expect(httpClient.cookieJarInitialized, isTrue);
+      },
+    );
 
     test('init should use path_provider when testCookieDir is null', () async {
       // Act

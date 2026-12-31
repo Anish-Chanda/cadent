@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../utils/app_spacing.dart';
 import '../utils/duration_formatter.dart';
- import '../models/streams.dart';
+import '../models/streams.dart';
+
 import 'package:provider/provider.dart';
+
 import '../providers/app_settings_provider.dart';
 
 /// Clean, single-file chart widget for activities.
@@ -15,7 +18,7 @@ class ActivityCharts extends StatefulWidget {
   final List<DateTime>? elevationTimestamps;
   final List<DateTime>? paceTimestamps;
   final List<double>? distanceSamples;
-  
+
   const ActivityCharts({
     super.key,
     this.streams,
@@ -49,7 +52,8 @@ class _ActivityChartsState extends State<ActivityCharts> {
   @override
   Widget build(BuildContext context) {
     _isMetric = context.select<AppSettingsProvider, bool>((p) => p.isMetric);
-    if (widget.streams != null) return _buildFromStreams(context, widget.streams!);
+    if (widget.streams != null)
+      return _buildFromStreams(context, widget.streams!);
     return _buildLegacy(context);
   }
 
@@ -59,14 +63,20 @@ class _ActivityChartsState extends State<ActivityCharts> {
 
     // Prefer an explicit distance series from the backend. Support several common keys.
     List<double> getDistanceSeries() {
-      final candidates = ['distance', 'distance_total', 'distance_cumulative', 'dist', 'cumdist', 'distance_km'];
+      final candidates = [
+        'distance',
+        'distance_total',
+        'distance_cumulative',
+        'dist',
+        'cumdist',
+        'distance_km',
+      ];
       for (final k in candidates) {
         if (s.streams.containsKey(k)) {
           final vals = s.numericSeries(k);
           if (vals.isEmpty) continue;
           if (k == 'distance_km') {
-            return vals.map((v) => v * 1000.0)
-      .toList();
+            return vals.map((v) => v * 1000.0).toList();
           }
           return vals;
         }
@@ -81,8 +91,8 @@ class _ActivityChartsState extends State<ActivityCharts> {
     final hasSpeed = speeds.isNotEmpty && distances.isNotEmpty;
 
     final speedsDisplay = speeds.map((v) {
-        final kph = v < 0 ? 0.0 : v * 3.6; // m/s -> km/h
-        return isMetric ? kph : kph * 0.621371;
+      final kph = v < 0 ? 0.0 : v * 3.6; // m/s -> km/h
+      return isMetric ? kph : kph * 0.621371;
     }).toList(); // km/h or mph for display
 
     // splits now represent time per completed unit (km when metric, mi when imperial)
@@ -92,11 +102,14 @@ class _ActivityChartsState extends State<ActivityCharts> {
 
     final totalUnits = distances.isNotEmpty
         ? (isMetric
-            ? (distances.last ~/ 1000) // still count whole kilometers for splits
-            : (distances.last ~/ 1609))
+              ? (distances.last ~/
+                    1000) // still count whole kilometers for splits
+              : (distances.last ~/ 1609))
         : 0;
 
-final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[];
+    final splits = totalUnits > 0
+        ? splitsAll.take(totalUnits).toList()
+        : <double>[];
 
     // axis toggle (Distance / Time) - show when we have distance samples or time offsets
 
@@ -104,50 +117,98 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
     // when switching to time mode so indices align with the Y-series samples.
     final timeOffsets = s.timeOffsetsSeconds();
     final xForCharts = _showDistance
-        ? (isMetric ? distances.map((d) => d / 1000.0).toList() : distances.map((d) => d / 1609.34).toList())
-        : (timeOffsets.isNotEmpty ? timeOffsets : _computeElapsedSecondsFromDistancesSpeeds(distances, speeds));
+        ? (isMetric
+              ? distances.map((d) => d / 1000.0).toList()
+              : distances.map((d) => d / 1609.34).toList())
+        : (timeOffsets.isNotEmpty
+              ? timeOffsets
+              : _computeElapsedSecondsFromDistancesSpeeds(distances, speeds));
 
     final distanceUnit = isMetric ? 'km' : 'mi';
     final xLabelDist = _showDistance ? 'Distance ($distanceUnit)' : 'Time';
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Performance', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-      AppSpacing.gapSM,
-      if (!hasElevation && !hasSpeed) _buildPlaceholder(context, 'No streams available')
-      else ...[
-        if (distances.isNotEmpty || s.timeOffsetsSeconds().isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8.0),
-            child: ToggleButtons(
-              isSelected: [_showDistance, !_showDistance],
-              onPressed: (i) => setState(() => _showDistance = (i == 0)),
-              borderRadius: BorderRadius.circular(6),
-              selectedBorderColor: Theme.of(context).colorScheme.primary,
-              fillColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-              color: Theme.of(context).colorScheme.onSurface,
-              selectedColor: Theme.of(context).colorScheme.primary,
-              children: [Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Text('Distance')), Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Text('Time'))],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Performance',
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        AppSpacing.gapSM,
+        if (!hasElevation && !hasSpeed)
+          _buildPlaceholder(context, 'No streams available')
+        else ...[
+          if (distances.isNotEmpty || s.timeOffsetsSeconds().isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: ToggleButtons(
+                isSelected: [_showDistance, !_showDistance],
+                onPressed: (i) => setState(() => _showDistance = (i == 0)),
+                borderRadius: BorderRadius.circular(6),
+                selectedBorderColor: Theme.of(context).colorScheme.primary,
+                fillColor: Theme.of(context).colorScheme.primary
+                    .withOpacity(0.1),
+                color: Theme.of(context).colorScheme.onSurface,
+                selectedColor: Theme.of(context).colorScheme.primary,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Text('Distance'),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Text('Time'),
+                  ),
+                ],
+              ),
             ),
-          ),
-        if (hasElevation) _buildLineChartDistance(context, xForCharts, isMetric ? elevations : elevations.map((e) => e * 3.28084).toList(), Theme.of(context).colorScheme.secondary, isMetric ? 'Elevation (m)' : 'Elevation (ft)', xLabelDist, isMetric ? 'Elevation (m)' : 'Elevation (ft)', xIsTime: !_showDistance),
-        if (hasSpeed) _buildLineChartDistance(context, xForCharts, speedsDisplay, Theme.of(context).colorScheme.primary, isMetric ? 'Speed (km/h)' : 'Speed (mph)', xLabelDist, 'Speed (${isMetric ? 'km/h' : 'mph'})', yMin: 0, xIsTime: !_showDistance),
-        if (splits.isNotEmpty)
-          _buildSplitsBarChart(
-            context,
-            splits,
-            isMetric ? 'km' : 'mi',
-            isMetric ? 'Time per km' : 'Time per mile',
-            isTime: true,
-          ),
-      ]
-    ]);
+          if (hasElevation)
+            _buildLineChartDistance(
+              context,
+              xForCharts,
+              isMetric
+                  ? elevations
+                  : elevations.map((e) => e * 3.28084).toList(),
+              Theme.of(context).colorScheme.secondary,
+              isMetric ? 'Elevation (m)' : 'Elevation (ft)',
+              xLabelDist,
+              isMetric ? 'Elevation (m)' : 'Elevation (ft)',
+              xIsTime: !_showDistance,
+            ),
+          if (hasSpeed)
+            _buildLineChartDistance(
+              context,
+              xForCharts,
+              speedsDisplay,
+              Theme.of(context).colorScheme.primary,
+              isMetric ? 'Speed (km/h)' : 'Speed (mph)',
+              xLabelDist,
+              'Speed (${isMetric ? 'km/h' : 'mph'})',
+              yMin: 0,
+              xIsTime: !_showDistance,
+            ),
+          if (splits.isNotEmpty)
+            _buildSplitsBarChart(
+              context,
+              splits,
+              isMetric ? 'km' : 'mi',
+              isMetric ? 'Time per km' : 'Time per mile',
+              isTime: true,
+            ),
+        ],
+      ],
+    );
   }
 
   Widget _buildLegacy(BuildContext context) {
-    final hasElevation = widget.elevationSamples != null && widget.elevationSamples!.length > 1;
-    final hasSpeed = widget.paceSamples != null && widget.paceSamples!.length > 1;
+    final hasElevation =
+        widget.elevationSamples != null && widget.elevationSamples!.length > 1;
+    final hasSpeed =
+        widget.paceSamples != null && widget.paceSamples!.length > 1;
     final timestamps = widget.elevationTimestamps ?? widget.paceTimestamps;
-    final hasDistanceSamples = widget.distanceSamples != null && widget.distanceSamples!.length > 1;
+    final hasDistanceSamples =
+        widget.distanceSamples != null && widget.distanceSamples!.length > 1;
 
     // If legacy distance samples are available, prefer rendering the distance/time toggle
     // and use the distance series as the x axis. Otherwise, fall back to legacy painter.
@@ -156,236 +217,491 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
       // try to compute per-sample elapsed seconds from timestamps if available
       List<double> elapsedSecs = [];
       if (timestamps != null && timestamps.isNotEmpty) {
-        elapsedSecs = timestamps.map((t) => t.difference(timestamps.first).inSeconds.toDouble())
-      .toList();
+        elapsedSecs = timestamps
+            .map((t) => t.difference(timestamps.first).inSeconds.toDouble())
+            .toList();
       } else if (widget.paceSamples != null && widget.paceSamples!.isNotEmpty) {
         // paceSamples are expected in km/h for legacy mocks, convert to m/s
-        final speedsMs = widget.paceSamples!.map((v) => v / 3.6)
-      .toList();
-        elapsedSecs = _computeElapsedSecondsFromDistancesSpeeds(distances, speedsMs);
+        final speedsMs = widget.paceSamples!.map((v) => v / 3.6).toList();
+        elapsedSecs = _computeElapsedSecondsFromDistancesSpeeds(
+          distances,
+          speedsMs,
+        );
       }
 
       final distanceUnit = isMetric ? 'km' : 'mi';
       final xForCharts = _showDistance
-          ? (isMetric ? distances.map((d) => d / 1000.0).toList() : distances.map((d) => d / 1609.34).toList())
-          : (elapsedSecs.isNotEmpty ? elapsedSecs : _computeElapsedSecondsFromDistancesSpeeds(distances, []));
+          ? (isMetric
+                ? distances.map((d) => d / 1000.0).toList()
+                : distances.map((d) => d / 1609.34).toList())
+          : (elapsedSecs.isNotEmpty
+                ? elapsedSecs
+                : _computeElapsedSecondsFromDistancesSpeeds(distances, []));
 
       // Precompute legacy splits (one per completed unit) so we can reference
       // them from the widget children without executing statements inside
       // the collection literal (which Dart doesn't allow).
       List<double> splitsLegacy = [];
-      if (hasSpeed && widget.paceSamples != null && widget.paceSamples!.isNotEmpty) {
+      if (hasSpeed &&
+          widget.paceSamples != null &&
+          widget.paceSamples!.isNotEmpty) {
         final speedsKmh = widget.paceSamples!; // assumed km/h
         final splitsAllLegacy = isMetric
             ? _calculateSplitsTimePerKm(distances, speedsKmh)
             : _calculateSplitsTimePerMile(distances, speedsKmh);
         final totalUnitsLegacy = distances.isNotEmpty
             ? (isMetric
-                ? (distances.last ~/ 1000)
-                : (distances.last ~/ 1609.34))
+                  ? (distances.last ~/ 1000)
+                  : (distances.last ~/ 1609.34))
             : 0;
-        splitsLegacy = totalUnitsLegacy > 0 ? splitsAllLegacy.take(totalUnitsLegacy).toList() : <double>[];
+        splitsLegacy = totalUnitsLegacy > 0
+            ? splitsAllLegacy.take(totalUnitsLegacy).toList()
+            : <double>[];
       }
 
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Performance', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-        AppSpacing.gapSM,
-        if (!hasElevation && !hasSpeed) _buildPlaceholder(context, 'No streams available')
-        else ...[
-          // show the toggle when we have either distance or time offsets
-          if (hasDistanceSamples || (timestamps != null && timestamps.isNotEmpty))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: ToggleButtons(
-                isSelected: [_showDistance, !_showDistance],
-                onPressed: (i) => setState(() => _showDistance = (i == 0)),
-                borderRadius: BorderRadius.circular(6),
-                selectedBorderColor: Theme.of(context).colorScheme.primary,
-                fillColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-                color: Theme.of(context).colorScheme.onSurface,
-                selectedColor: Theme.of(context).colorScheme.primary,
-                children: [Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Text('Distance')), Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Text('Time'))],
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Performance',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          AppSpacing.gapSM,
+          if (!hasElevation && !hasSpeed)
+            _buildPlaceholder(context, 'No streams available')
+          else ...[
+            // show the toggle when we have either distance or time offsets
+            if (hasDistanceSamples ||
+                (timestamps != null && timestamps.isNotEmpty))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: ToggleButtons(
+                  isSelected: [_showDistance, !_showDistance],
+                  onPressed: (i) => setState(() => _showDistance = (i == 0)),
+                  borderRadius: BorderRadius.circular(6),
+                  selectedBorderColor: Theme.of(context).colorScheme.primary,
+                  fillColor: Theme.of(context).colorScheme.primary
+                      .withOpacity(0.1),
+                  color: Theme.of(context).colorScheme.onSurface,
+                  selectedColor: Theme.of(context).colorScheme.primary,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Text('Distance'),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Text('Time'),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          if (hasElevation) _buildLineChartDistance(context, xForCharts, widget.elevationSamples!, Theme.of(context).colorScheme.secondary, isMetric ? 'Elevation (m)' : 'Elevation (ft)', _showDistance
-    ? 'Distance ($distanceUnit)'
-    : 'Time', isMetric ? 'Elevation (m)' : 'Elevation (ft)', xIsTime: !_showDistance),
-          if (hasSpeed) _buildLineChartDistance(context, xForCharts, widget.paceSamples!, Theme.of(context).colorScheme.primary, 'Speed (${isMetric ? 'km/h' : 'mph'})', _showDistance
-    ? 'Distance ($distanceUnit)'
-    : 'Time', 'Speed (${isMetric ? 'km/h' : 'mph'})', yMin: 0, xIsTime: !_showDistance),
-          if (splitsLegacy.isNotEmpty)
-            _buildSplitsBarChart(context, splitsLegacy, isMetric ? 'km' : 'mi', isMetric ? 'Time per km' : 'Time per mile', isTime: true),
-        ]
-      ]);
+            if (hasElevation)
+              _buildLineChartDistance(
+                context,
+                xForCharts,
+                widget.elevationSamples!,
+                Theme.of(context).colorScheme.secondary,
+                isMetric ? 'Elevation (m)' : 'Elevation (ft)',
+                _showDistance ? 'Distance ($distanceUnit)' : 'Time',
+                isMetric ? 'Elevation (m)' : 'Elevation (ft)',
+                xIsTime: !_showDistance,
+              ),
+            if (hasSpeed)
+              _buildLineChartDistance(
+                context,
+                xForCharts,
+                widget.paceSamples!,
+                Theme.of(context).colorScheme.primary,
+                'Speed (${isMetric ? 'km/h' : 'mph'})',
+                _showDistance ? 'Distance ($distanceUnit)' : 'Time',
+                'Speed (${isMetric ? 'km/h' : 'mph'})',
+                yMin: 0,
+                xIsTime: !_showDistance,
+              ),
+            if (splitsLegacy.isNotEmpty)
+              _buildSplitsBarChart(
+                context,
+                splitsLegacy,
+                isMetric ? 'km' : 'mi',
+                isMetric ? 'Time per km' : 'Time per mile',
+                isTime: true,
+              ),
+          ],
+        ],
+      );
     }
 
     // fallback: no distance samples available, use legacy drawing by index/time
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Performance', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-      AppSpacing.gapSM,
-      if (!hasElevation && !hasSpeed) _buildPlaceholder(context, 'No streams available')
-      else ...[
-        if (hasElevation) _buildLineChartLegacy(context, widget.elevationSamples!, timestamps, Theme.of(context).colorScheme.secondary, isMetric ? 'Elevation (m)' : 'Elevation (ft)'
-),
-        if (hasSpeed) _buildLineChartLegacy(context, widget.paceSamples!, timestamps, Theme.of(context).colorScheme.primary, 'Speed (${isMetric ? 'km/h' : 'mph'})'),
-        if (hasSpeed) _buildSplitsBarChartLegacy(context, widget.paceSamples, timestamps),
-      ]
-    ]);
-  }
-
-  Widget _buildLineChartDistance(BuildContext context, List<double> xValues, List<double> yValues, Color color, String title, String xLabel, String yLabel, {double? yMin, bool xIsTime = false}) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5), borderRadius: BorderRadius.circular(8)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: color)),
-        AppSpacing.gapXS,
-        SizedBox(
-          height: 120,
-          child: LayoutBuilder(builder: (ctx, constraints) {
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onPanStart: (details) {
-                final box = ctx.findRenderObject() as RenderBox?;
-                if (box == null) return;
-                final local = box.globalToLocal(details.globalPosition);
-                _updateHoverForLine(local, box.size, xValues, yValues, xIsTime, xLabel, yLabel, title);
-              },
-              onPanUpdate: (details) {
-                final box = ctx.findRenderObject() as RenderBox?;
-                if (box == null) return;
-                final local = box.globalToLocal(details.globalPosition);
-                _updateHoverForLine(local, box.size, xValues, yValues, xIsTime, xLabel, yLabel, title);
-              },
-              onPanEnd: (_) {
-                setState(() {
-                  _draggingLine = false;
-                });
-              },
-              onTapDown: (details) {
-                final box = ctx.findRenderObject() as RenderBox?;
-                if (box == null) return;
-                final local = box.globalToLocal(details.globalPosition);
-                _updateHoverForLine(local, box.size, xValues, yValues, xIsTime, xLabel, yLabel, title);
-              },
-              child: Stack(children: [
-                CustomPaint(
-                  painter: _SingleLinePainterDistance(
-                    xValues: xValues,
-                    yValues: yValues,
-                    color: color,
-                    textColor: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black,
-                    textDirection: Directionality.of(context),
-                    xLabel: xLabel,
-                    yLabel: yLabel,
-                    yMin: yMin,
-                    labelYAxis: true,
-                    xIsTime: xIsTime,
-                  ),
-                  size: Size(constraints.maxWidth, 120),
-                ),
-                if (_draggingLine && _hoverChartId == title && _dragLocal != null)
-                  Positioned(left: _dragLocal!.dx - 1, top: 0, bottom: 0, child: Container(width: 2, color: Colors.black26)),
-                if (_draggingLine && _hoverChartId == title && _dragLocal != null && _hoverIndex != null)
-                  Positioned(left: (_dragLocal!.dx + 8).clamp(8.0, constraints.maxWidth - 120.0), top: 6, child: _buildMiniPopup(_hoverIndex!, _hoverXValues, _hoverYValues, _hoverIsTime, _hoverXLabel, _hoverYLabel)),
-              ]),
-            );
-          }),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Performance',
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
-      ]),
+        AppSpacing.gapSM,
+        if (!hasElevation && !hasSpeed)
+          _buildPlaceholder(context, 'No streams available')
+        else ...[
+          if (hasElevation)
+            _buildLineChartLegacy(
+              context,
+              widget.elevationSamples!,
+              timestamps,
+              Theme.of(context).colorScheme.secondary,
+              isMetric ? 'Elevation (m)' : 'Elevation (ft)',
+            ),
+          if (hasSpeed)
+            _buildLineChartLegacy(
+              context,
+              widget.paceSamples!,
+              timestamps,
+              Theme.of(context).colorScheme.primary,
+              'Speed (${isMetric ? 'km/h' : 'mph'})',
+            ),
+          if (hasSpeed)
+            _buildSplitsBarChartLegacy(context, widget.paceSamples, timestamps),
+        ],
+      ],
     );
   }
 
-  Widget _buildSplitsBarChart(BuildContext context, List<double> splits, String xLabel, String yLabel, {bool isTime = false}) {
+  Widget _buildLineChartDistance(
+    BuildContext context,
+    List<double> xValues,
+    List<double> yValues,
+    Color color,
+    String title,
+    String xLabel,
+    String yLabel, {
+    double? yMin,
+    bool xIsTime = false,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(fontWeight: FontWeight.w600, color: color),
+          ),
+          AppSpacing.gapXS,
+          SizedBox(
+            height: 120,
+            child: LayoutBuilder(
+              builder: (ctx, constraints) {
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: (details) {
+                    final box = ctx.findRenderObject() as RenderBox?;
+                    if (box == null) return;
+                    final local = box.globalToLocal(details.globalPosition);
+                    _updateHoverForLine(
+                      local,
+                      box.size,
+                      xValues,
+                      yValues,
+                      xIsTime,
+                      xLabel,
+                      yLabel,
+                      title,
+                    );
+                  },
+                  onPanUpdate: (details) {
+                    final box = ctx.findRenderObject() as RenderBox?;
+                    if (box == null) return;
+                    final local = box.globalToLocal(details.globalPosition);
+                    _updateHoverForLine(
+                      local,
+                      box.size,
+                      xValues,
+                      yValues,
+                      xIsTime,
+                      xLabel,
+                      yLabel,
+                      title,
+                    );
+                  },
+                  onPanEnd: (_) {
+                    setState(() {
+                      _draggingLine = false;
+                    });
+                  },
+                  onTapDown: (details) {
+                    final box = ctx.findRenderObject() as RenderBox?;
+                    if (box == null) return;
+                    final local = box.globalToLocal(details.globalPosition);
+                    _updateHoverForLine(
+                      local,
+                      box.size,
+                      xValues,
+                      yValues,
+                      xIsTime,
+                      xLabel,
+                      yLabel,
+                      title,
+                    );
+                  },
+                  child: Stack(
+                    children: [
+                      CustomPaint(
+                        painter: _SingleLinePainterDistance(
+                          xValues: xValues,
+                          yValues: yValues,
+                          color: color,
+                          textColor:
+                              Theme.of(context).textTheme.bodyMedium?.color ??
+                              Colors.black,
+                          textDirection: Directionality.of(context),
+                          xLabel: xLabel,
+                          yLabel: yLabel,
+                          yMin: yMin,
+                          labelYAxis: true,
+                          xIsTime: xIsTime,
+                        ),
+                        size: Size(constraints.maxWidth, 120),
+                      ),
+                      if (_draggingLine &&
+                          _hoverChartId == title &&
+                          _dragLocal != null)
+                        Positioned(
+                          left: _dragLocal!.dx - 1,
+                          top: 0,
+                          bottom: 0,
+                          child: Container(width: 2, color: Colors.black26),
+                        ),
+                      if (_draggingLine &&
+                          _hoverChartId == title &&
+                          _dragLocal != null &&
+                          _hoverIndex != null)
+                        Positioned(
+                          left: (_dragLocal!.dx + 8).clamp(
+                            8.0,
+                            constraints.maxWidth - 120.0,
+                          ),
+                          top: 6,
+                          child: _buildMiniPopup(
+                            _hoverIndex!,
+                            _hoverXValues,
+                            _hoverYValues,
+                            _hoverIsTime,
+                            _hoverXLabel,
+                            _hoverYLabel,
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSplitsBarChart(
+    BuildContext context,
+    List<double> splits,
+    String xLabel,
+    String yLabel, {
+    bool isTime = false,
+  }) {
     if (splits.isEmpty) return const SizedBox.shrink();
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5), borderRadius: BorderRadius.circular(8)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Splits ($xLabel)', style: TextStyle(fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.tertiary)),
-        AppSpacing.gapXS,
-        SizedBox(
-          height: 80,
-          child: LayoutBuilder(builder: (ctx, constraints) {
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onPanStart: (details) {
-                final box = ctx.findRenderObject() as RenderBox?;
-                if (box == null) return;
-                final local = box.globalToLocal(details.globalPosition);
-                _updateHoverForSplits(local, box.size, splits, isTime, xLabel, yLabel, xLabel);
-              },
-              onPanUpdate: (details) {
-                final box = ctx.findRenderObject() as RenderBox?;
-                if (box == null) return;
-                final local = box.globalToLocal(details.globalPosition);
-                _updateHoverForSplits(local, box.size, splits, isTime, xLabel, yLabel, xLabel);
-              },
-              onPanEnd: (_) {
-                setState(() {
-                  _draggingSplits = false;
-                });
-              },
-              onTapDown: (details) {
-                final box = ctx.findRenderObject() as RenderBox?;
-                if (box == null) return;
-                final local = box.globalToLocal(details.globalPosition);
-                _updateHoverForSplits(local, box.size, splits, isTime, xLabel, yLabel, xLabel);
-              },
-              child: Stack(children: [
-                CustomPaint(
-                  painter: _SplitsBarPainter(
-                    splits: splits,
-                    textColor: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black,
-                    textDirection: Directionality.of(context),
-                    xLabel: xLabel,
-                    yLabel: yLabel,
-                    labelYAxis: false,
-                    isTime: isTime,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Splits ($xLabel)',
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.tertiary,
+            ),
+          ),
+          AppSpacing.gapXS,
+          SizedBox(
+            height: 80,
+            child: LayoutBuilder(
+              builder: (ctx, constraints) {
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: (details) {
+                    final box = ctx.findRenderObject() as RenderBox?;
+                    if (box == null) return;
+                    final local = box.globalToLocal(details.globalPosition);
+                    _updateHoverForSplits(
+                      local,
+                      box.size,
+                      splits,
+                      isTime,
+                      xLabel,
+                      yLabel,
+                      xLabel,
+                    );
+                  },
+                  onPanUpdate: (details) {
+                    final box = ctx.findRenderObject() as RenderBox?;
+                    if (box == null) return;
+                    final local = box.globalToLocal(details.globalPosition);
+                    _updateHoverForSplits(
+                      local,
+                      box.size,
+                      splits,
+                      isTime,
+                      xLabel,
+                      yLabel,
+                      xLabel,
+                    );
+                  },
+                  onPanEnd: (_) {
+                    setState(() {
+                      _draggingSplits = false;
+                    });
+                  },
+                  onTapDown: (details) {
+                    final box = ctx.findRenderObject() as RenderBox?;
+                    if (box == null) return;
+                    final local = box.globalToLocal(details.globalPosition);
+                    _updateHoverForSplits(
+                      local,
+                      box.size,
+                      splits,
+                      isTime,
+                      xLabel,
+                      yLabel,
+                      xLabel,
+                    );
+                  },
+                  child: Stack(
+                    children: [
+                      CustomPaint(
+                        painter: _SplitsBarPainter(
+                          splits: splits,
+                          textColor:
+                              Theme.of(context).textTheme.bodyMedium?.color ??
+                              Colors.black,
+                          textDirection: Directionality.of(context),
+                          xLabel: xLabel,
+                          yLabel: yLabel,
+                          labelYAxis: false,
+                          isTime: isTime,
+                        ),
+                        size: Size(constraints.maxWidth, 80),
+                      ),
+                      if (_draggingSplits &&
+                          _hoverChartId == xLabel &&
+                          _dragLocal != null &&
+                          _hoverIndex != null)
+                        Positioned(
+                          left: _dragLocal!.dx - 1,
+                          top: 0,
+                          bottom: 0,
+                          child: Container(width: 2, color: Colors.black26),
+                        ),
+                      if (_draggingSplits &&
+                          _hoverChartId == xLabel &&
+                          _dragLocal != null &&
+                          _hoverIndex != null)
+                        Positioned(
+                          left: (_dragLocal!.dx + 8).clamp(
+                            8.0,
+                            constraints.maxWidth - 120.0,
+                          ),
+                          top: 6,
+                          child: _buildMiniPopup(
+                            _hoverIndex!,
+                            _hoverXValues,
+                            _hoverYValues,
+                            isTime,
+                            xLabel,
+                            yLabel,
+                          ),
+                        ),
+                    ],
                   ),
-                  size: Size(constraints.maxWidth, 80),
-                ),
-                if (_draggingSplits && _hoverChartId == xLabel && _dragLocal != null && _hoverIndex != null)
-                  Positioned(left: _dragLocal!.dx - 1, top: 0, bottom: 0, child: Container(width: 2, color: Colors.black26)),
-                if (_draggingSplits && _hoverChartId == xLabel && _dragLocal != null && _hoverIndex != null)
-                  Positioned(left: (_dragLocal!.dx + 8).clamp(8.0, constraints.maxWidth - 120.0), top: 6, child: _buildMiniPopup(_hoverIndex!, _hoverXValues, _hoverYValues, isTime, xLabel, yLabel)),
-              ]),
-            );
-          }),
-        ),
-      ]),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildLineChartLegacy(BuildContext context, List<double> samples, List<DateTime>? timestamps, Color color, String label) {
+  Widget _buildLineChartLegacy(
+    BuildContext context,
+    List<double> samples,
+    List<DateTime>? timestamps,
+    Color color,
+    String label,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5), borderRadius: BorderRadius.circular(8)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: TextStyle(fontWeight: FontWeight.w600, color: color)),
-        AppSpacing.gapXS,
-        SizedBox(
-          height: 120,
-          child: CustomPaint(
-            painter: _SingleLinePainterLegacy(
-              samples: samples,
-              timestamps: timestamps,
-              color: color,
-              textColor: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black,
-              textDirection: Directionality.of(context),
-            ),
-            size: const Size(double.infinity, 120),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(fontWeight: FontWeight.w600, color: color),
           ),
-        ),
-      ]),
+          AppSpacing.gapXS,
+          SizedBox(
+            height: 120,
+            child: CustomPaint(
+              painter: _SingleLinePainterLegacy(
+                samples: samples,
+                timestamps: timestamps,
+                color: color,
+                textColor:
+                    Theme.of(context).textTheme.bodyMedium?.color ??
+                    Colors.black,
+                textDirection: Directionality.of(context),
+              ),
+              size: const Size(double.infinity, 120),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildSplitsBarChartLegacy(BuildContext context, List<double>? speedSamples, List<DateTime>? timestamps) {
-    if (speedSamples == null || timestamps == null || speedSamples.isEmpty || timestamps.length != speedSamples.length) return const SizedBox.shrink();
+  Widget _buildSplitsBarChartLegacy(
+    BuildContext context,
+    List<double>? speedSamples,
+    List<DateTime>? timestamps,
+  ) {
+    if (speedSamples == null ||
+        timestamps == null ||
+        speedSamples.isEmpty ||
+        timestamps.length != speedSamples.length)
+      return const SizedBox.shrink();
     final splits = <double>[];
     double coveredKm = 0.0;
     for (int i = 1; i < timestamps.length; i++) {
@@ -405,24 +721,35 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Splits (${isMetric ? 'km' : 'mi'})', style: TextStyle(fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.primary)),
-        AppSpacing.gapXS,
-        SizedBox(
-          height: 80,
-          child: CustomPaint(
-            painter: _SplitsBarPainter(
-              splits: splits,
-              textColor: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black,
-              textDirection: Directionality.of(context),
-              xLabel: isMetric ? 'km' : 'mi',
-              yLabel: 'Avg Speed (km/h)',
-              labelYAxis: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Splits (${isMetric ? 'km' : 'mi'})',
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.primary,
             ),
-            size: const Size(double.infinity, 80),
           ),
-        ),
-      ]),
+          AppSpacing.gapXS,
+          SizedBox(
+            height: 80,
+            child: CustomPaint(
+              painter: _SplitsBarPainter(
+                splits: splits,
+                textColor:
+                    Theme.of(context).textTheme.bodyMedium?.color ??
+                    Colors.black,
+                textDirection: Directionality.of(context),
+                xLabel: isMetric ? 'km' : 'mi',
+                yLabel: 'Avg Speed (km/h)',
+                labelYAxis: false,
+              ),
+              size: const Size(double.infinity, 80),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -433,35 +760,45 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
         color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(children: [
-        Icon(Icons.show_chart, size: 28, color: Theme.of(context).iconTheme.color?.withOpacity(0.5)),
-        AppSpacing.gapHorizontalSM,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'No time-series samples available for $title.',
-                style: TextStyle(
-                  color: Theme.of(context).textTheme.bodySmall?.color,
-                  fontSize: 13,
-                ),
-              ),
-            ],
+      child: Row(
+        children: [
+          Icon(
+            Icons.show_chart,
+            size: 28,
+            color: Theme.of(context).iconTheme.color?.withOpacity(0.5),
           ),
-        ),
-      ]),
+          AppSpacing.gapHorizontalSM,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'No time-series samples available for $title.',
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodySmall?.color,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
-  List<double> _calculateSplitsTimePerMile(List<double> distances, List<double> speed) {
+
+  List<double> _calculateSplitsTimePerMile(
+    List<double> distances,
+    List<double> speed,
+  ) {
     if (distances.isEmpty || speed.isEmpty) return [];
 
     const mile = 1609.34;
@@ -523,13 +860,17 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
 
   // distances in meters, speed in m/s -> compute time (seconds) taken for each
   // completed kilometer. Returns one entry per completed km in seconds.
-  List<double> _calculateSplitsTimePerKm(List<double> distances, List<double> speed) {
+  List<double> _calculateSplitsTimePerKm(
+    List<double> distances,
+    List<double> speed,
+  ) {
     if (distances.isEmpty || speed.isEmpty) return [];
     final result = <double>[];
 
     // Start cumulative distance at the current offset within the first km so
     // that split boundaries align with the activity's absolute distance values.
-    double cumDist = distances.first % 1000.0; // distance since last km boundary
+    double cumDist =
+        distances.first % 1000.0; // distance since last km boundary
     double cumTime = 0.0; // time since last km boundary (seconds)
 
     // iterate over segments defined by successive distance samples
@@ -584,7 +925,10 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
 
   // Build per-sample elapsed seconds from distances and speeds.
   // distances in meters, speed in m/s -> returns list of cumulative seconds for each sample (first sample = 0).
-  List<double> _computeElapsedSecondsFromDistancesSpeeds(List<double> distances, List<double> speed) {
+  List<double> _computeElapsedSecondsFromDistancesSpeeds(
+    List<double> distances,
+    List<double> speed,
+  ) {
     if (distances.isEmpty) return [];
     final result = <double>[];
     double cumTime = 0.0;
@@ -595,7 +939,9 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
         result.add(cumTime);
         continue;
       }
-      double sp = (i - 1) < speed.length ? speed[i - 1] : (speed.isNotEmpty ? speed.last : 0.0);
+      double sp = (i - 1) < speed.length
+          ? speed[i - 1]
+          : (speed.isNotEmpty ? speed.last : 0.0);
       if (sp <= 0.01) sp = 0.5;
       cumTime += delta / sp;
       result.add(cumTime);
@@ -604,7 +950,16 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
   }
 
   // User interaction helpers -------------------------------------------------
-  void _updateHoverForLine(Offset local, Size size, List<double> xValues, List<double> yValues, bool xIsTime, String xLabel, String yLabel, String chartId) {
+  void _updateHoverForLine(
+    Offset local,
+    Size size,
+    List<double> xValues,
+    List<double> yValues,
+    bool xIsTime,
+    String xLabel,
+    String yLabel,
+    String chartId,
+  ) {
     if (yValues.isEmpty) return;
     final n = yValues.length;
     final frac = (local.dx.clamp(0.0, size.width) / size.width).clamp(0.0, 1.0);
@@ -624,7 +979,15 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
     });
   }
 
-  void _updateHoverForSplits(Offset local, Size size, List<double> splits, bool isTime, String xLabel, String yLabel, String chartId) {
+  void _updateHoverForSplits(
+    Offset local,
+    Size size,
+    List<double> splits,
+    bool isTime,
+    String xLabel,
+    String yLabel,
+    String chartId,
+  ) {
     if (splits.isEmpty) return;
     final n = splits.length;
     final frac = (local.dx.clamp(0.0, size.width) / size.width).clamp(0.0, 1.0);
@@ -645,7 +1008,14 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
     });
   }
 
-  Widget _buildMiniPopup(int idx, List<double>? xvals, List<double>? yvals, bool isTime, String xLabel, String yLabel) {
+  Widget _buildMiniPopup(
+    int idx,
+    List<double>? xvals,
+    List<double>? yvals,
+    bool isTime,
+    String xLabel,
+    String yLabel,
+  ) {
     // unit string based on user choice (km vs miles)
     final String distanceUnit = isMetric ? 'km' : 'mi';
     final lines = <Widget>[];
@@ -687,18 +1057,36 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
 
     if (_hoverChart == 'splits') {
       final splitUnitLabel = isMetric ? 'km' : 'mi';
-      lines.add(Text('$splitUnitLabel - ${idx + 1}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)));
-      final val = (yvals != null && idx < yvals.length) ? yvals[idx] : double.nan;
+      lines.add(
+        Text(
+          '$splitUnitLabel - ${idx + 1}',
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        ),
+      );
+      final val = (yvals != null && idx < yvals.length)
+          ? yvals[idx]
+          : double.nan;
       if (isTime && !val.isNaN) {
-        lines.add(Text('Time - ${formatDuration(val)}', style: TextStyle(fontSize: 12)));
+        lines.add(
+          Text('Time - ${formatDuration(val)}', style: TextStyle(fontSize: 12)),
+        );
       } else if (!val.isNaN) {
-        lines.add(Text('Value - ${val.toStringAsFixed(2)}', style: TextStyle(fontSize: 12)));
+        lines.add(
+          Text(
+            'Value - ${val.toStringAsFixed(2)}',
+            style: TextStyle(fontSize: 12),
+          ),
+        );
       } else {
         lines.add(Text('Value - n/a', style: TextStyle(fontSize: 12)));
       }
     } else {
-      final xv = (xvals != null && idx < xvals.length) ? xvals[idx] : double.nan;
-      final yv = (yvals != null && idx < yvals.length) ? yvals[idx] : double.nan;
+      final xv = (xvals != null && idx < xvals.length)
+          ? xvals[idx]
+          : double.nan;
+      final yv = (yvals != null && idx < yvals.length)
+          ? yvals[idx]
+          : double.nan;
 
       final xName = parseLabelName(xLabel.isNotEmpty ? xLabel : 'X');
       final xUnit = parseLabelUnit(xLabel);
@@ -719,9 +1107,19 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
       }
 
       // Build lines: Label - value (unit)
-      lines.add(Text('$xName - $xText${xUnit.isNotEmpty ? ' ($xUnit)' : ''}', style: TextStyle(fontSize: 12)));
+      lines.add(
+        Text(
+          '$xName - $xText${xUnit.isNotEmpty ? ' ($xUnit)' : ''}',
+          style: TextStyle(fontSize: 12),
+        ),
+      );
       lines.add(AppSpacing.gapXXS);
-      lines.add(Text('$yName - $yText${yUnit.isNotEmpty ? ' ($yUnit)' : ''}', style: TextStyle(fontSize: 12)));
+      lines.add(
+        Text(
+          '$yName - $yText${yUnit.isNotEmpty ? ' ($yUnit)' : ''}',
+          style: TextStyle(fontSize: 12),
+        ),
+      );
     }
 
     return Material(
@@ -731,11 +1129,22 @@ final splits = totalUnits > 0 ? splitsAll.take(totalUnits).toList() : <double>[]
       child: Container(
         padding: const EdgeInsets.all(8),
         width: 150,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(chartName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: chartColor)),
-          const SizedBox(height: 6),
-          ...lines
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              chartName,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                color: chartColor,
+              ),
+            ),
+            const SizedBox(height: 6),
+            ...lines,
+          ],
+        ),
       ),
     );
   }
@@ -754,7 +1163,18 @@ class _SingleLinePainterDistance extends CustomPainter {
   final bool labelYAxis;
   final bool xIsTime;
 
-  _SingleLinePainterDistance({required this.xValues, required this.yValues, required this.color, required this.textColor, required this.textDirection, required this.xLabel, required this.yLabel, this.yMin, this.labelYAxis = false, this.xIsTime = false});
+  _SingleLinePainterDistance({
+    required this.xValues,
+    required this.yValues,
+    required this.color,
+    required this.textColor,
+    required this.textDirection,
+    required this.xLabel,
+    required this.yLabel,
+    this.yMin,
+    this.labelYAxis = false,
+    this.xIsTime = false,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -763,19 +1183,22 @@ class _SingleLinePainterDistance extends CustomPainter {
     final topPad = 8.0;
     final bottomPad = 30.0;
     // reserve width for unit label at left so numeric axis labels won't overlap
-        double unitReserve = 0.0;
-        if (labelYAxis) {
-          final tpUnit = TextPainter(textDirection: textDirection);
-          tpUnit.text = TextSpan(text: yLabel, style: TextStyle(fontSize: 12, color: textColor));
-          tpUnit.layout();
-          // cap reserve so charts don't get pushed excessively to the right
-          unitReserve = tpUnit.width + 8.0;
-          if (unitReserve > 36.0) unitReserve = 36.0;
-        }
-        final leftPad = leftPadBase + unitReserve;
+    double unitReserve = 0.0;
+    if (labelYAxis) {
+      final tpUnit = TextPainter(textDirection: textDirection);
+      tpUnit.text = TextSpan(
+        text: yLabel,
+        style: TextStyle(fontSize: 12, color: textColor),
+      );
+      tpUnit.layout();
+      // cap reserve so charts don't get pushed excessively to the right
+      unitReserve = tpUnit.width + 8.0;
+      if (unitReserve > 36.0) unitReserve = 36.0;
+    }
+    final leftPad = leftPadBase + unitReserve;
     final chartW = size.width - leftPad - rightPad;
-     final chartH = size.height - topPad - bottomPad;
-     if (xValues.isEmpty || yValues.isEmpty) return;
+    final chartH = size.height - topPad - bottomPad;
+    if (xValues.isEmpty || yValues.isEmpty) return;
 
     final minX = xValues.first;
     final maxX = xValues.last == minX ? minX + 1 : xValues.last;
@@ -786,9 +1209,19 @@ class _SingleLinePainterDistance extends CustomPainter {
     final maxYP = maxY + pad;
     final rangeY = (maxYP - minYP) == 0 ? 1 : (maxYP - minYP);
 
-    final axisPaint = Paint()..color = textColor.withOpacity(0.3)..strokeWidth = 1.0;
-    canvas.drawLine(Offset(leftPad, topPad), Offset(leftPad, topPad + chartH), axisPaint);
-    canvas.drawLine(Offset(leftPad, topPad + chartH), Offset(leftPad + chartW, topPad + chartH), axisPaint);
+    final axisPaint = Paint()
+      ..color = textColor.withOpacity(0.3)
+      ..strokeWidth = 1.0;
+    canvas.drawLine(
+      Offset(leftPad, topPad),
+      Offset(leftPad, topPad + chartH),
+      axisPaint,
+    );
+    canvas.drawLine(
+      Offset(leftPad, topPad + chartH),
+      Offset(leftPad + chartW, topPad + chartH),
+      axisPaint,
+    );
 
     final path = Path();
     // If xValues and yValues lengths differ or xValues are not strictly
@@ -807,7 +1240,9 @@ class _SingleLinePainterDistance extends CustomPainter {
     final int n = yValues.length;
     // (no gap-break logic here; we prefer index mapping when data are uneven)
     for (var i = 0; i < n; i++) {
-      final double xv = (!useIndexMapping && i < xValues.length) ? xValues[i] : (minX + (i / (n > 1 ? (n - 1) : 1)) * (maxX - minX));
+      final double xv = (!useIndexMapping && i < xValues.length)
+          ? xValues[i]
+          : (minX + (i / (n > 1 ? (n - 1) : 1)) * (maxX - minX));
       final double yv = yValues[i];
       if (yv.isNaN || yv.isInfinite) continue;
       final double dx = useIndexMapping
@@ -821,20 +1256,42 @@ class _SingleLinePainterDistance extends CustomPainter {
         path.lineTo(dx, dy);
       }
     }
-    canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = 2.0..isAntiAlias = true);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..isAntiAlias = true,
+    );
 
     if (labelYAxis) {
       final tp = TextPainter(textDirection: textDirection);
-      tp.text = TextSpan(text: maxYP.toStringAsFixed(1), style: TextStyle(fontSize: 11, color: textColor));
+      tp.text = TextSpan(
+        text: maxYP.toStringAsFixed(1),
+        style: TextStyle(fontSize: 11, color: textColor),
+      );
       tp.layout();
       tp.paint(canvas, Offset(leftPad - tp.width - 6, topPad - tp.height / 2));
-      tp.text = TextSpan(text: minYP.toStringAsFixed(1), style: TextStyle(fontSize: 11, color: textColor));
+      tp.text = TextSpan(
+        text: minYP.toStringAsFixed(1),
+        style: TextStyle(fontSize: 11, color: textColor),
+      );
       tp.layout();
-      tp.paint(canvas, Offset(leftPad - tp.width - 6, topPad + chartH - tp.height / 2));
-      tp.text = TextSpan(text: xLabel, style: TextStyle(fontSize: 12, color: textColor));
+      tp.paint(
+        canvas,
+        Offset(leftPad - tp.width - 6, topPad + chartH - tp.height / 2),
+      );
+      tp.text = TextSpan(
+        text: xLabel,
+        style: TextStyle(fontSize: 12, color: textColor),
+      );
       tp.layout();
       // push x-axis label further down so it doesn't overlap x-axis tick labels
-      tp.paint(canvas, Offset(leftPad + chartW / 2 - tp.width / 2, topPad + chartH + 18));
+      tp.paint(
+        canvas,
+        Offset(leftPad + chartW / 2 - tp.width / 2, topPad + chartH + 18),
+      );
     }
 
     // draw start/mid/end x-axis labels (distance or time)
@@ -853,27 +1310,45 @@ class _SingleLinePainterDistance extends CustomPainter {
       }
 
       if (xIsTime) {
-        tpX.text = TextSpan(text: formatDuration(startVal), style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11));
+        tpX.text = TextSpan(
+          text: formatDuration(startVal),
+          style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        );
         tpX.layout();
         tpX.paint(canvas, Offset(leftPad, baseY));
 
-        tpX.text = TextSpan(text: formatDuration(midVal), style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11));
+        tpX.text = TextSpan(
+          text: formatDuration(midVal),
+          style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        );
         tpX.layout();
         tpX.paint(canvas, Offset(leftPad + chartW / 2 - tpX.width / 2, baseY));
 
-        tpX.text = TextSpan(text: formatDuration(endVal), style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11));
+        tpX.text = TextSpan(
+          text: formatDuration(endVal),
+          style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        );
         tpX.layout();
         tpX.paint(canvas, Offset(leftPad + chartW - tpX.width, baseY));
       } else {
-        tpX.text = TextSpan(text: startVal.toStringAsFixed(1), style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11));
+        tpX.text = TextSpan(
+          text: startVal.toStringAsFixed(1),
+          style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        );
         tpX.layout();
         tpX.paint(canvas, Offset(leftPad, baseY));
 
-        tpX.text = TextSpan(text: midVal.toStringAsFixed(1), style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11));
+        tpX.text = TextSpan(
+          text: midVal.toStringAsFixed(1),
+          style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        );
         tpX.layout();
         tpX.paint(canvas, Offset(leftPad + chartW / 2 - tpX.width / 2, baseY));
 
-        tpX.text = TextSpan(text: endVal.toStringAsFixed(1), style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11));
+        tpX.text = TextSpan(
+          text: endVal.toStringAsFixed(1),
+          style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        );
         tpX.layout();
         tpX.paint(canvas, Offset(leftPad + chartW - tpX.width, baseY));
       }
@@ -891,7 +1366,13 @@ class _SingleLinePainterLegacy extends CustomPainter {
   final Color textColor;
   final TextDirection textDirection;
 
-  _SingleLinePainterLegacy({required this.samples, this.timestamps, required this.color, required this.textColor, required this.textDirection});
+  _SingleLinePainterLegacy({
+    required this.samples,
+    this.timestamps,
+    required this.color,
+    required this.textColor,
+    required this.textDirection,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -902,7 +1383,10 @@ class _SingleLinePainterLegacy extends CustomPainter {
     double unitReserve = 0.0;
     // legacy painter always shows y labels; reserve space so labels fit inside
     final tpUnit = TextPainter(textDirection: textDirection);
-    tpUnit.text = TextSpan(text: '0', style: TextStyle(fontSize: 12, color: textColor));
+    tpUnit.text = TextSpan(
+      text: '0',
+      style: TextStyle(fontSize: 12, color: textColor),
+    );
     tpUnit.layout();
     unitReserve = tpUnit.width + 8.0;
     final leftPad = leftPadBase + unitReserve;
@@ -928,15 +1412,31 @@ class _SingleLinePainterLegacy extends CustomPainter {
         path.lineTo(dx, dy);
       }
     }
-    canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = 2.0..isAntiAlias = true);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..isAntiAlias = true,
+    );
 
     final tp = TextPainter(textDirection: textDirection);
-    tp.text = TextSpan(text: maxVP.toStringAsFixed(1), style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11));
+    tp.text = TextSpan(
+      text: maxVP.toStringAsFixed(1),
+      style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+    );
     tp.layout();
     tp.paint(canvas, Offset(leftPad - tp.width - 6, topPad - tp.height / 2));
-    tp.text = TextSpan(text: minVP.toStringAsFixed(1), style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11));
+    tp.text = TextSpan(
+      text: minVP.toStringAsFixed(1),
+      style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+    );
     tp.layout();
-    tp.paint(canvas, Offset(leftPad - tp.width - 6, topPad + chartH - tp.height / 2));
+    tp.paint(
+      canvas,
+      Offset(leftPad - tp.width - 6, topPad + chartH - tp.height / 2),
+    );
 
     final baseY = topPad + chartH + 18;
     if (timestamps != null && timestamps!.isNotEmpty) {
@@ -956,20 +1456,82 @@ class _SingleLinePainterLegacy extends CustomPainter {
 
       final start = fmtDur(0);
       final midIdx = (timestamps!.length - 1) ~/ 2;
-      final mid = fmtDur(timestamps![midIdx].difference(timestamps!.first).inSeconds);
-      final end = fmtDur(timestamps!.last.difference(timestamps!.first).inSeconds);
-      _drawXAxisLabel(canvas, Offset(leftPad, baseY), start, chartW, TextStyle(color: textColor.withOpacity(0.7), fontSize: 11), textDirection);
-      _drawXAxisLabel(canvas, Offset(leftPad + chartW / 2, baseY), mid, chartW, TextStyle(color: textColor.withOpacity(0.7), fontSize: 11), textDirection, center: true);
-      _drawXAxisLabel(canvas, Offset(leftPad + chartW, baseY), end, chartW, TextStyle(color: textColor.withOpacity(0.7), fontSize: 11), textDirection, alignRight: true);
+      final mid = fmtDur(
+        timestamps![midIdx].difference(timestamps!.first).inSeconds,
+      );
+      final end = fmtDur(
+        timestamps!.last.difference(timestamps!.first).inSeconds,
+      );
+      _drawXAxisLabel(
+        canvas,
+        Offset(leftPad, baseY),
+        start,
+        chartW,
+        TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        textDirection,
+      );
+      _drawXAxisLabel(
+        canvas,
+        Offset(leftPad + chartW / 2, baseY),
+        mid,
+        chartW,
+        TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        textDirection,
+        center: true,
+      );
+      _drawXAxisLabel(
+        canvas,
+        Offset(leftPad + chartW, baseY),
+        end,
+        chartW,
+        TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        textDirection,
+        alignRight: true,
+      );
     } else {
-      _drawXAxisLabel(canvas, Offset(leftPad, baseY), '0', chartW, TextStyle(color: textColor.withOpacity(0.7), fontSize: 11), textDirection);
-      _drawXAxisLabel(canvas, Offset(leftPad + chartW / 2, baseY), '${(samples.length / 2).round()}', chartW, TextStyle(color: textColor.withOpacity(0.7), fontSize: 11), textDirection, center: true);
-      _drawXAxisLabel(canvas, Offset(leftPad + chartW, baseY), '${samples.length - 1}', chartW, TextStyle(color: textColor.withOpacity(0.7), fontSize: 11), textDirection, alignRight: true);
+      _drawXAxisLabel(
+        canvas,
+        Offset(leftPad, baseY),
+        '0',
+        chartW,
+        TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        textDirection,
+      );
+      _drawXAxisLabel(
+        canvas,
+        Offset(leftPad + chartW / 2, baseY),
+        '${(samples.length / 2).round()}',
+        chartW,
+        TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        textDirection,
+        center: true,
+      );
+      _drawXAxisLabel(
+        canvas,
+        Offset(leftPad + chartW, baseY),
+        '${samples.length - 1}',
+        chartW,
+        TextStyle(color: textColor.withOpacity(0.7), fontSize: 11),
+        textDirection,
+        alignRight: true,
+      );
     }
   }
 
-  void _drawXAxisLabel(Canvas canvas, Offset pos, String text, double maxWidth, TextStyle style, TextDirection td, {bool center = false, bool alignRight = false}) {
-    final tp = TextPainter(text: TextSpan(text: text, style: style), textDirection: td);
+  void _drawXAxisLabel(
+    Canvas canvas,
+    Offset pos,
+    String text,
+    double maxWidth,
+    TextStyle style,
+    TextDirection td, {
+    bool center = false,
+    bool alignRight = false,
+  }) {
+    final tp = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: td,
+    );
     tp.layout(minWidth: 0, maxWidth: maxWidth / 2);
     final dx = pos.dx - (center ? tp.width / 2 : (alignRight ? tp.width : 0));
     tp.paint(canvas, Offset(dx, pos.dy));
@@ -988,7 +1550,15 @@ class _SplitsBarPainter extends CustomPainter {
   final bool labelYAxis;
   final bool isTime;
 
-  _SplitsBarPainter({required this.splits, required this.textColor, required this.textDirection, required this.xLabel, required this.yLabel, this.labelYAxis = false, this.isTime = false});
+  _SplitsBarPainter({
+    required this.splits,
+    required this.textColor,
+    required this.textDirection,
+    required this.xLabel,
+    required this.yLabel,
+    this.labelYAxis = false,
+    this.isTime = false,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1000,7 +1570,10 @@ class _SplitsBarPainter extends CustomPainter {
     double unitReserve = 0.0;
     if (labelYAxis) {
       final tpUnit = TextPainter(textDirection: textDirection);
-      tpUnit.text = TextSpan(text: yLabel, style: TextStyle(fontSize: 12, color: textColor));
+      tpUnit.text = TextSpan(
+        text: yLabel,
+        style: TextStyle(fontSize: 12, color: textColor),
+      );
       tpUnit.layout();
       unitReserve = tpUnit.width + 8.0;
     }
@@ -1026,43 +1599,80 @@ class _SplitsBarPainter extends CustomPainter {
       final rect = Rect.fromLTWH(dx, dy, barW * 0.8, chartH - (dy - topPad));
       canvas.drawRect(rect, Paint()..color = Colors.green.shade400);
       // small index under the bar (no top label)
-      final idxTp = TextPainter(text: TextSpan(text: '${i + 1}', style: TextStyle(fontSize: 10, color: textColor)), textDirection: textDirection);
+      final idxTp = TextPainter(
+        text: TextSpan(
+          text: '${i + 1}',
+          style: TextStyle(fontSize: 10, color: textColor),
+        ),
+        textDirection: textDirection,
+      );
       idxTp.layout();
-      idxTp.paint(canvas, Offset(dx + barW * 0.4 - idxTp.width / 2, size.height - bottomPad + 2));
+      idxTp.paint(
+        canvas,
+        Offset(dx + barW * 0.4 - idxTp.width / 2, size.height - bottomPad + 2),
+      );
     }
 
-        if (labelYAxis) {
-          final tp = TextPainter(textDirection: textDirection);
-          if (isTime) {
-            final maxLabelSecs = maxVP;
-            final minLabelSecs = minVP;
-            final maxMins = maxLabelSecs ~/ 60;
-            final maxRem = (maxLabelSecs % 60).round().toString().padLeft(2, '0');
-            final minMins = minLabelSecs ~/ 60;
-            final minRem = (minLabelSecs % 60).round().toString().padLeft(2, '0');
-            tp.text = TextSpan(text: '$maxMins:$maxRem', style: TextStyle(fontSize: 11, color: textColor));
-            tp.layout();
-            tp.paint(canvas, Offset(leftPad - tp.width - 6, topPad - tp.height / 2));
-            tp.text = TextSpan(text: '$minMins:$minRem', style: TextStyle(fontSize: 11, color: textColor));
-            tp.layout();
-            tp.paint(canvas, Offset(leftPad - tp.width - 6, topPad + chartH - tp.height / 2));
-          } else {
-            tp.text = TextSpan(text: maxVP.toStringAsFixed(1), style: TextStyle(fontSize: 11, color: textColor));
-            tp.layout();
-            tp.paint(canvas, Offset(leftPad - tp.width - 6, topPad - tp.height / 2));
-            tp.text = TextSpan(text: minVP.toStringAsFixed(1), style: TextStyle(fontSize: 11, color: textColor));
-            tp.layout();
-            tp.paint(canvas, Offset(leftPad - tp.width - 6, topPad + chartH - tp.height / 2));
-          }
+    if (labelYAxis) {
+      final tp = TextPainter(textDirection: textDirection);
+      if (isTime) {
+        final maxLabelSecs = maxVP;
+        final minLabelSecs = minVP;
+        final maxMins = maxLabelSecs ~/ 60;
+        final maxRem = (maxLabelSecs % 60).round().toString().padLeft(2, '0');
+        final minMins = minLabelSecs ~/ 60;
+        final minRem = (minLabelSecs % 60).round().toString().padLeft(2, '0');
+        tp.text = TextSpan(
+          text: '$maxMins:$maxRem',
+          style: TextStyle(fontSize: 11, color: textColor),
+        );
+        tp.layout();
+        tp.paint(
+          canvas,
+          Offset(leftPad - tp.width - 6, topPad - tp.height / 2),
+        );
+        tp.text = TextSpan(
+          text: '$minMins:$minRem',
+          style: TextStyle(fontSize: 11, color: textColor),
+        );
+        tp.layout();
+        tp.paint(
+          canvas,
+          Offset(leftPad - tp.width - 6, topPad + chartH - tp.height / 2),
+        );
+      } else {
+        tp.text = TextSpan(
+          text: maxVP.toStringAsFixed(1),
+          style: TextStyle(fontSize: 11, color: textColor),
+        );
+        tp.layout();
+        tp.paint(
+          canvas,
+          Offset(leftPad - tp.width - 6, topPad - tp.height / 2),
+        );
+        tp.text = TextSpan(
+          text: minVP.toStringAsFixed(1),
+          style: TextStyle(fontSize: 11, color: textColor),
+        );
+        tp.layout();
+        tp.paint(
+          canvas,
+          Offset(leftPad - tp.width - 6, topPad + chartH - tp.height / 2),
+        );
+      }
 
-          tp.text = TextSpan(text: xLabel, style: TextStyle(fontSize: 12, color: textColor));
-          tp.layout();
-          tp.paint(canvas, Offset(size.width / 2 - tp.width / 2, size.height - bottomPad + 18));
-        }
+      tp.text = TextSpan(
+        text: xLabel,
+        style: TextStyle(fontSize: 12, color: textColor),
+      );
+      tp.layout();
+      tp.paint(
+        canvas,
+        Offset(size.width / 2 - tp.width / 2, size.height - bottomPad + 18),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
-
-

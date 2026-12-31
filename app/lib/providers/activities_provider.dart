@@ -1,14 +1,11 @@
 import 'dart:developer';
+
 import 'package:flutter/material.dart';
+
 import '../models/activity.dart';
 import '../services/activities_service.dart';
 
-enum ActivitiesLoadingState {
-  idle,
-  loading,
-  loaded,
-  error,
-}
+enum ActivitiesLoadingState { idle, loading, loaded, error }
 
 class ActivitiesProvider with ChangeNotifier {
   final ActivitiesService _activitiesService = ActivitiesService.instance;
@@ -25,19 +22,21 @@ class ActivitiesProvider with ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isLoading => _loadingState == ActivitiesLoadingState.loading;
   bool get hasError => _loadingState == ActivitiesLoadingState.error;
-  bool get isEmpty => _activities.isEmpty && _loadingState == ActivitiesLoadingState.loaded;
+  bool get isEmpty =>
+      _activities.isEmpty && _loadingState == ActivitiesLoadingState.loaded;
 
   // Load activities from the backend
   Future<void> loadActivities() async {
-    if (_loadingState == ActivitiesLoadingState.loading) return; // Prevent multiple simultaneous loads
+    if (_loadingState == ActivitiesLoadingState.loading)
+      return; // Prevent multiple simultaneous loads
 
     // Add debouncing protection
     final now = DateTime.now();
-    if (_lastRefreshTime != null && 
+    if (_lastRefreshTime != null &&
         now.difference(_lastRefreshTime!) < _refreshCooldown) {
       return; // Too soon, ignore request
     }
-    
+
     _lastRefreshTime = now;
     _setLoadingState(ActivitiesLoadingState.loading);
     _clearError();
@@ -76,7 +75,9 @@ class ActivitiesProvider with ChangeNotifier {
 
   // Filter activities by type
   List<Activity> getActivitiesByType(String type) {
-    return _activities.where((activity) => activity.activityType == type).toList();
+    return _activities
+        .where((activity) => activity.activityType == type)
+        .toList();
   }
 
   // Get recent activities (last N activities)

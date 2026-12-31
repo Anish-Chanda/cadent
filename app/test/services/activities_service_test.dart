@@ -10,13 +10,19 @@ import 'package:dio/dio.dart';
 class MockingInterceptor extends Interceptor {
   final Map<String, _MockReply> replies = {};
 
-  void reply(String method, String path, {
+  void reply(
+    String method,
+    String path, {
     required int statusCode,
     dynamic data,
     String? statusMessage,
   }) {
     final key = '${method.toUpperCase()} $path';
-    replies[key] = _MockReply(statusCode: statusCode, data: data, statusMessage: statusMessage);
+    replies[key] = _MockReply(
+      statusCode: statusCode,
+      data: data,
+      statusMessage: statusMessage,
+    );
   }
 
   void throwError(String method, String path, DioException error) {
@@ -61,11 +67,12 @@ class _MockReply {
   final String? statusMessage;
   final DioException? error;
 
-  _MockReply({required this.statusCode, this.data, this.statusMessage}) : error = null;
+  _MockReply({required this.statusCode, this.data, this.statusMessage})
+    : error = null;
   _MockReply.throwing(this.error)
-      : statusCode = null,
-        data = null,
-        statusMessage = null;
+    : statusCode = null,
+      data = null,
+      statusMessage = null;
 }
 
 /// Captures outgoing request options/data for assertions, then forwards.
@@ -93,7 +100,10 @@ void main() {
 
   setUpAll(() async {
     tempDir = await Directory.systemTemp.createTemp('activities_service_test_');
-    await HttpClient.instance.init(baseUrl: 'http://localhost', testCookieDir: tempDir.path);
+    await HttpClient.instance.init(
+      baseUrl: 'http://localhost',
+      testCookieDir: tempDir.path,
+    );
 
     // Replace interceptors with capture + mock (order matters: captor then mocker)
     HttpClient.instance.dio.interceptors.clear();
@@ -116,30 +126,41 @@ void main() {
 
   group('ActivitiesService.getActivities', () {
     test('parses list on 200 with activities array', () async {
-      mocker.reply('GET', '/api/v1/activities', statusCode: 200, data: {
-        'activities': [
-          {
-            'id': 'a1',
-            'title': 'Morning Run',
-            'description': 'Fast 5k',
-            'type': 'running',
-            'start_time': DateTime.parse('2024-01-01T10:00:00Z').toIso8601String(),
-            'processing_ver': 1,
-            'created_at': DateTime.parse('2024-01-01T11:00:00Z').toIso8601String(),
-            'updated_at': DateTime.parse('2024-01-01T11:00:00Z').toIso8601String(),
-          },
-          {
-            'id': 'a2',
-            'title': '',
-            'description': '',
-            'type': 'road_bike',
-            'start_time': DateTime.parse('2024-01-02T10:00:00Z').toIso8601String(),
-            'processing_ver': 1,
-            'created_at': DateTime.parse('2024-01-02T11:00:00Z').toIso8601String(),
-            'updated_at': DateTime.parse('2024-01-02T11:00:00Z').toIso8601String(),
-          }
-        ],
-      });
+      mocker.reply(
+        'GET',
+        '/api/v1/activities',
+        statusCode: 200,
+        data: {
+          'activities': [
+            {
+              'id': 'a1',
+              'title': 'Morning Run',
+              'description': 'Fast 5k',
+              'type': 'running',
+              'start_time': DateTime.parse('2024-01-01T10:00:00Z')
+                  .toIso8601String(),
+              'processing_ver': 1,
+              'created_at': DateTime.parse('2024-01-01T11:00:00Z')
+                  .toIso8601String(),
+              'updated_at': DateTime.parse('2024-01-01T11:00:00Z')
+                  .toIso8601String(),
+            },
+            {
+              'id': 'a2',
+              'title': '',
+              'description': '',
+              'type': 'road_bike',
+              'start_time': DateTime.parse('2024-01-02T10:00:00Z')
+                  .toIso8601String(),
+              'processing_ver': 1,
+              'created_at': DateTime.parse('2024-01-02T11:00:00Z')
+                  .toIso8601String(),
+              'updated_at': DateTime.parse('2024-01-02T11:00:00Z')
+                  .toIso8601String(),
+            },
+          ],
+        },
+      );
 
       final list = await ActivitiesService.instance.getActivities();
       expect(list.length, 2);
@@ -150,13 +171,23 @@ void main() {
     });
 
     test('returns [] on unexpected payload shape', () async {
-      mocker.reply('GET', '/api/v1/activities', statusCode: 200, data: {'foo': 'bar'});
+      mocker.reply(
+        'GET',
+        '/api/v1/activities',
+        statusCode: 200,
+        data: {'foo': 'bar'},
+      );
       final list = await ActivitiesService.instance.getActivities();
       expect(list, isEmpty);
     });
 
     test('returns [] on non-200', () async {
-      mocker.reply('GET', '/api/v1/activities', statusCode: 500, statusMessage: 'err');
+      mocker.reply(
+        'GET',
+        '/api/v1/activities',
+        statusCode: 500,
+        statusMessage: 'err',
+      );
       final list = await ActivitiesService.instance.getActivities();
       expect(list, isEmpty);
     });
@@ -178,7 +209,12 @@ void main() {
 
   group('ActivitiesService.saveActivity', () {
     test('returns true on 201 and maps explicit fields', () async {
-      mocker.reply('POST', '/api/v1/activities', statusCode: 201, data: {'ok': true});
+      mocker.reply(
+        'POST',
+        '/api/v1/activities',
+        statusCode: 201,
+        data: {'ok': true},
+      );
 
       final ok = await ActivitiesService.instance.saveActivity(
         // Use an empty session to avoid geolocator Position construction
@@ -203,7 +239,12 @@ void main() {
     });
 
     test('returns true on 200', () async {
-      mocker.reply('POST', '/api/v1/activities', statusCode: 200, data: {'ok': true});
+      mocker.reply(
+        'POST',
+        '/api/v1/activities',
+        statusCode: 200,
+        data: {'ok': true},
+      );
       final ok = await ActivitiesService.instance.saveActivity(
         RecordingSessionModel(),
       );

@@ -15,7 +15,7 @@ class UserProfile {
     final id = json['id'] as String? ?? '';
     final email = json['email'] as String? ?? '';
     final name = json['name'] as String? ?? '';
-    
+
     // Validate required fields since backend enforces them
     if (id.isEmpty) {
       throw ArgumentError('User ID cannot be empty');
@@ -26,29 +26,17 @@ class UserProfile {
     if (name.isEmpty) {
       throw ArgumentError('Name cannot be empty - this is a required field');
     }
-    
-    return UserProfile(
-      id: id,
-      email: email,
-      name: name,
-    );
+
+    return UserProfile(id: id, email: email, name: name);
   }
 
   /// Convert to JSON
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'email': email,
-      'name': name,
-    };
+    return {'id': id, 'email': email, 'name': name};
   }
 
   /// Create a copy with updated values
-  UserProfile copyWith({
-    String? id,
-    String? email,
-    String? name,
-  }) {
+  UserProfile copyWith({String? id, String? email, String? name}) {
     return UserProfile(
       id: id ?? this.id,
       email: email ?? this.email,

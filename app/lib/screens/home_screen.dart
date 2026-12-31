@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/activities_provider.dart';
 import '../widgets/activity_card.dart';
 import '../widgets/global/loading_indicator.dart';
@@ -41,7 +42,9 @@ class _HomeScreenState extends State<HomeScreen> {
           Consumer<ActivitiesProvider>(
             builder: (context, provider, child) {
               return IconButton(
-                onPressed: provider.isLoading ? null : () => provider.refreshActivities(),
+                onPressed: provider.isLoading
+                    ? null
+                    : () => provider.refreshActivities(),
                 icon: const Icon(Icons.refresh),
               );
             },

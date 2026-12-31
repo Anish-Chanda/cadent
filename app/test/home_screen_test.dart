@@ -21,7 +21,7 @@ void main() {
     setUp(() {
       mockActivitiesProvider = MockActivitiesProvider();
       mockAppSettingsProvider = MockAppSettingsProvider();
-       
+
       // Set up default stub behaviors
       when(() => mockActivitiesProvider.isLoading).thenReturn(false);
       when(() => mockActivitiesProvider.hasError).thenReturn(false);
@@ -30,17 +30,14 @@ void main() {
       when(() => mockActivitiesProvider.activities).thenReturn([]);
       when(() => mockAppSettingsProvider.isMetric).thenReturn(true);
 
-      when(
-        () => mockActivitiesProvider.loadingState,
-      ).thenReturn(ActivitiesLoadingState.idle);
+      when(() => mockActivitiesProvider.loadingState)
+          .thenReturn(ActivitiesLoadingState.idle);
 
       // Stub async methods with default behavior
-      when(
-        () => mockActivitiesProvider.loadActivities(),
-      ).thenAnswer((_) async {});
-      when(
-        () => mockActivitiesProvider.refreshActivities(),
-      ).thenAnswer((_) async {});
+      when(() => mockActivitiesProvider.loadActivities())
+          .thenAnswer((_) async {});
+      when(() => mockActivitiesProvider.refreshActivities())
+          .thenAnswer((_) async {});
       when(() => mockActivitiesProvider.retry()).thenAnswer((_) async {});
     });
 
@@ -77,9 +74,8 @@ void main() {
     });
 
     testWidgets('does not load activities if not idle', (tester) async {
-      when(
-        () => mockActivitiesProvider.loadingState,
-      ).thenReturn(ActivitiesLoadingState.loading);
+      when(() => mockActivitiesProvider.loadingState)
+          .thenReturn(ActivitiesLoadingState.loading);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -97,9 +93,8 @@ void main() {
     });
     testWidgets('shows error state when hasError is true', (tester) async {
       when(() => mockActivitiesProvider.hasError).thenReturn(true);
-      when(
-        () => mockActivitiesProvider.errorMessage,
-      ).thenReturn('Failed to load activities');
+      when(() => mockActivitiesProvider.errorMessage)
+          .thenReturn('Failed to load activities');
 
       await tester.pumpWidget(
         MaterialApp(
@@ -139,9 +134,8 @@ void main() {
 
     testWidgets('calls retry when Retry button is tapped', (tester) async {
       when(() => mockActivitiesProvider.hasError).thenReturn(true);
-      when(
-        () => mockActivitiesProvider.errorMessage,
-      ).thenReturn('Failed to load activities');
+      when(() => mockActivitiesProvider.errorMessage)
+          .thenReturn('Failed to load activities');
 
       await tester.pumpWidget(
         MaterialApp(
@@ -213,16 +207,20 @@ void main() {
       when(() => mockActivitiesProvider.activities).thenReturn(mockActivities);
 
       await tester.pumpWidget(
-      MaterialApp(
-        home: MultiProvider(
-          providers: [
-            ChangeNotifierProvider<ActivitiesProvider>.value(value: mockActivitiesProvider),
-            ChangeNotifierProvider<AppSettingsProvider>.value(value: mockAppSettingsProvider),
-          ],
-          child: const HomeScreen(),
+        MaterialApp(
+          home: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<ActivitiesProvider>.value(
+                value: mockActivitiesProvider,
+              ),
+              ChangeNotifierProvider<AppSettingsProvider>.value(
+                value: mockAppSettingsProvider,
+              ),
+            ],
+            child: const HomeScreen(),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -267,16 +265,20 @@ void main() {
       ]);
 
       await tester.pumpWidget(
-      MaterialApp(
-        home: MultiProvider(
-          providers: [
-            ChangeNotifierProvider<ActivitiesProvider>.value(value: mockActivitiesProvider),
-            ChangeNotifierProvider<AppSettingsProvider>.value(value: mockAppSettingsProvider),
-          ],
-          child: const HomeScreen(),
+        MaterialApp(
+          home: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<ActivitiesProvider>.value(
+                value: mockActivitiesProvider,
+              ),
+              ChangeNotifierProvider<AppSettingsProvider>.value(
+                value: mockAppSettingsProvider,
+              ),
+            ],
+            child: const HomeScreen(),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 
@@ -304,16 +306,20 @@ void main() {
       ]);
 
       await tester.pumpWidget(
-      MaterialApp(
-        home: MultiProvider(
-          providers: [
-            ChangeNotifierProvider<ActivitiesProvider>.value(value: mockActivitiesProvider),
-            ChangeNotifierProvider<AppSettingsProvider>.value(value: mockAppSettingsProvider),
-          ],
-          child: const HomeScreen(),
+        MaterialApp(
+          home: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<ActivitiesProvider>.value(
+                value: mockActivitiesProvider,
+              ),
+              ChangeNotifierProvider<AppSettingsProvider>.value(
+                value: mockAppSettingsProvider,
+              ),
+            ],
+            child: const HomeScreen(),
+          ),
         ),
-      ),
-    );
+      );
 
       await tester.pumpAndSettle();
 

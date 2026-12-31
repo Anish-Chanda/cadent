@@ -1,7 +1,7 @@
 /// Validation utility functions for forms
 class Validators {
   /// Email validator
-  /// 
+  ///
   /// Accepted format examples:
   /// - user@example.com
   /// - test.user@domain.co.uk
@@ -16,7 +16,7 @@ class Validators {
   }
 
   /// Password validator
-  /// 
+  ///
   /// Requirements:
   /// - Minimum length: 6 characters
   /// - Can contain any characters
@@ -31,7 +31,7 @@ class Validators {
   }
 
   /// Confirm password validator
-  /// 
+  ///
   /// Validates that the confirmation matches the original password
   static String? confirmPassword(String? value, String password) {
     if (value == null || value.isEmpty) {
@@ -44,7 +44,7 @@ class Validators {
   }
 
   /// Name validator
-  /// 
+  ///
   /// Accepted format examples:
   /// - John Doe
   /// - Jane Smith-Johnson
@@ -57,12 +57,12 @@ class Validators {
   }
 
   /// Server URL validator
-  /// 
+  ///
   /// Accepted format examples:
   /// - http://cadent.local
   /// - https://api.example.com
   /// - http://192.168.1.100:8080
-  /// 
+  ///
   /// Must include http:// or https:// scheme
   static String? serverUrl(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -80,7 +80,7 @@ class Validators {
   }
 
   /// Required field validator
-  /// 
+  ///
   /// Generic validator for any required field
   static String? required(String? value, {String? fieldName}) {
     if (value == null || value.trim().isEmpty) {

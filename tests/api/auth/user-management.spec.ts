@@ -18,8 +18,12 @@ test.describe('user management', () => {
     });
     expect(body.id).toMatch(UUID_PATTERN);
 
-    expect((await session.api.login('invalid@test.com', 'wrong')).status()).toBe(401);
-    expect(await expectJson<UserResponse>(await session.api.getUser())).toMatchObject({
+    expect(
+      (await session.api.login('invalid@test.com', 'wrong')).status(),
+    ).toBe(401);
+    expect(
+      await expectJson<UserResponse>(await session.api.getUser()),
+    ).toMatchObject({
       id: session.user.id,
       email: session.user.email,
     });
@@ -33,13 +37,19 @@ test.describe('user management', () => {
       name: 'Updated User Name',
     });
 
-    expect(await expectJson<UserResponse>(await session.api.getUser())).toMatchObject({
+    expect(
+      await expectJson<UserResponse>(await session.api.getUser()),
+    ).toMatchObject({
       id: session.user.id,
       name: 'Updated User Name',
     });
   });
 
-  const acceptedNames = ['José María 日本語', 'User 🚀 🏃‍♂️', 'Final Updated Name'];
+  const acceptedNames = [
+    'José María 日本語',
+    'User 🚀 🏃‍♂️',
+    'Final Updated Name',
+  ];
 
   for (const name of acceptedNames) {
     test(`accepts name "${name}"`, async ({ session }) => {
@@ -47,12 +57,18 @@ test.describe('user management', () => {
       expect(update.status()).toBe(200);
       expect(await expectJson<UserResponse>(update)).toMatchObject({ name });
 
-      expect(await expectJson<UserResponse>(await session.api.getUser())).toMatchObject({ name });
+      expect(
+        await expectJson<UserResponse>(await session.api.getUser()),
+      ).toMatchObject({ name });
     });
   }
 
-  test('rejects invalid updates and leaves the profile unchanged', async ({ session }) => {
-    const original = await expectJson<UserResponse>(await session.api.getUser());
+  test('rejects invalid updates and leaves the profile unchanged', async ({
+    session,
+  }) => {
+    const original = await expectJson<UserResponse>(
+      await session.api.getUser(),
+    );
 
     const invalidUpdates = [
       { label: 'empty name', body: { name: '' } },
@@ -68,7 +84,9 @@ test.describe('user management', () => {
     const invalidJson = await session.api.updateUserRaw('{invalid json}');
     expect(invalidJson.status()).toBe(400);
 
-    expect(await expectJson<UserResponse>(await session.api.getUser())).toMatchObject({
+    expect(
+      await expectJson<UserResponse>(await session.api.getUser()),
+    ).toMatchObject({
       id: original.id,
       email: original.email,
       name: original.name,
@@ -89,7 +107,9 @@ test.describe('user management', () => {
       expect(update.status()).toBe(200);
       expect(await expectJson<UserResponse>(update)).toMatchObject({ name });
 
-      expect(await expectJson<UserResponse>(await session.api.getUser())).toMatchObject({ name });
+      expect(
+        await expectJson<UserResponse>(await session.api.getUser()),
+      ).toMatchObject({ name });
     });
   }
 

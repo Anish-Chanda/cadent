@@ -12,12 +12,7 @@ export type SpeedUnit = "kph" | "mph";
 export type PaceUnit = "min_per_km" | "min_per_mile";
 
 export type PlannedMetricField =
-	| "duration"
-	| "distance"
-	| "elevation"
-	| "pace"
-	| "avg_speed"
-	| "power";
+	"duration" | "distance" | "elevation" | "pace" | "avg_speed" | "power";
 
 export const PLANNED_ACTIVITY_TYPE_OPTIONS: Array<{
 	value: PlannedActivityType;

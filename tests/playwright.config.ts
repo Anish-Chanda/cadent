@@ -1,7 +1,9 @@
 import { defineConfig } from '@playwright/test';
 import { baseURL } from './lib/env';
 
-const workers = process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : undefined;
+const workers = process.env.E2E_WORKERS
+  ? Number(process.env.E2E_WORKERS)
+  : undefined;
 
 export default defineConfig({
   testDir: './api',

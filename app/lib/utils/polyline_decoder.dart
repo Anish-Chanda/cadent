@@ -25,7 +25,7 @@ class PolylineDecoder {
       int shift = 0;
       while (true) {
         if (index >= encoded.length) break;
-        
+
         int b = encoded.codeUnitAt(index) - 63;
         index++;
         result |= (b & 0x1f) << shift;
@@ -40,7 +40,7 @@ class PolylineDecoder {
       shift = 0;
       while (true) {
         if (index >= encoded.length) break;
-        
+
         int b = encoded.codeUnitAt(index) - 63;
         index++;
         result |= (b & 0x1f) << shift;
@@ -50,10 +50,7 @@ class PolylineDecoder {
       int dlng = _decodeSigned(result);
       lng += dlng;
 
-      points.add(PolylinePoint(
-        lat / factor,
-        lng / factor,
-      ));
+      points.add(PolylinePoint(lat / factor, lng / factor));
     }
 
     return points;

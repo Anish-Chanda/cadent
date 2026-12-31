@@ -1,7 +1,9 @@
 import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+
 import '../../utils/app_theme.dart';
 
 /// Map view widget for the recorder screen.
@@ -53,7 +55,9 @@ class RecordingMapView extends StatelessWidget {
           // Fallback to recorded positions if available
           if (positions != null && positions!.isNotEmpty) {
             final lastLocation = positions!.last;
-            log('Using last recorded position: ${lastLocation.latitude}, ${lastLocation.longitude}');
+            log(
+              'Using last recorded position: ${lastLocation.latitude}, ${lastLocation.longitude}',
+            );
             await controller.moveCamera(
               CameraUpdate.newLatLngZoom(
                 LatLng(lastLocation.latitude, lastLocation.longitude),

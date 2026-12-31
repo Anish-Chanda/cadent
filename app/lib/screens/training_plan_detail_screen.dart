@@ -72,17 +72,15 @@ class _TrainingPlanDetailScreenState extends State<TrainingPlanDetailScreen> {
             const SizedBox(height: 8),
             Text(
               plan.title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             if (plan.description != null && plan.description!.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
                 plan.description!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.outline,
-                ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: Theme.of(context).colorScheme.outline),
               ),
             ],
             const SizedBox(height: 10),
@@ -139,9 +137,8 @@ class _TrainingPlanDetailScreenState extends State<TrainingPlanDetailScreen> {
               ),
             )
           else
-            ..._groupWorkoutsByWeek(
-              _workouts,
-            ).map((week) => _WorkoutWeekSection(week: week)),
+            ..._groupWorkoutsByWeek(_workouts)
+                .map((week) => _WorkoutWeekSection(week: week)),
         ],
       ),
     );
@@ -192,9 +189,8 @@ class _TrainingPlanDetailScreenState extends State<TrainingPlanDetailScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Training plan imported.')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Training plan imported.')));
   }
 
   List<_WorkoutWeek> _groupWorkoutsByWeek(List<TrainingPlanWorkout> workouts) {
@@ -248,9 +244,8 @@ class _WorkoutWeekSection extends StatelessWidget {
             children: [
               Text(
                 'Week ${week.weekNumber}',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
               ...week.workouts.map((workout) {
@@ -277,17 +272,17 @@ class _WorkoutWeekSection extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.primaryContainer,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primaryContainer,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               'Day $dayNumber',
                               style: TextStyle(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onPrimaryContainer,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onPrimaryContainer,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12,
                               ),

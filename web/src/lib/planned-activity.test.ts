@@ -81,9 +81,9 @@ describe("supportsPlannedMetricField", () => {
 		expect(supportsPlannedMetricField("strength_training", "duration")).toBe(
 			true,
 		);
-		expect(
-			supportsPlannedMetricField("strength_training", "avg_speed"),
-		).toBe(false);
+		expect(supportsPlannedMetricField("strength_training", "avg_speed")).toBe(
+			false,
+		);
 	});
 
 	it("uses pace instead of speed for running", () => {

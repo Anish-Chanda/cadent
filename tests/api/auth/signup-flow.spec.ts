@@ -27,7 +27,11 @@ test.describe('signup flow', () => {
     },
     {
       label: 'password',
-      body: { user: createUserData().email, passwd: '', name: 'No Password User' },
+      body: {
+        user: createUserData().email,
+        passwd: '',
+        name: 'No Password User',
+      },
     },
     {
       label: 'name',
@@ -35,7 +39,11 @@ test.describe('signup flow', () => {
     },
     {
       label: 'whitespace-only name',
-      body: { user: createUserData().email, passwd: 'password123', name: '     ' },
+      body: {
+        user: createUserData().email,
+        passwd: 'password123',
+        name: '     ',
+      },
     },
   ];
 
@@ -66,7 +74,9 @@ test.describe('signup flow', () => {
   });
 
   test('accepts special characters in an email', async ({ anonymousApi }) => {
-    const user = createUserData({ email: `special.email+tag-${createUserData().email}` });
+    const user = createUserData({
+      email: `special.email+tag-${createUserData().email}`,
+    });
 
     const response = await anonymousApi.signup({
       user: user.email,
@@ -78,7 +88,9 @@ test.describe('signup flow', () => {
     expect((await expectJson<SignupResponse>(response)).success).toBe(true);
   });
 
-  test('rejects a password shorter than six characters', async ({ anonymousApi }) => {
+  test('rejects a password shorter than six characters', async ({
+    anonymousApi,
+  }) => {
     const response = await anonymousApi.signup({
       user: createUserData().email,
       passwd: '12345',
@@ -156,8 +168,12 @@ test.describe('signup flow', () => {
     expect(body.message).toBe('User with this email already exists');
   });
 
-  test('treats email case-insensitively for duplicate detection', async ({ anonymousApi }) => {
-    const user = createUserData({ email: `CaseTest-${createUserData().email}` });
+  test('treats email case-insensitively for duplicate detection', async ({
+    anonymousApi,
+  }) => {
+    const user = createUserData({
+      email: `CaseTest-${createUserData().email}`,
+    });
 
     const first = await anonymousApi.signup({
       user: user.email,
@@ -178,8 +194,12 @@ test.describe('signup flow', () => {
     );
   });
 
-  test('trims email whitespace for duplicate detection', async ({ anonymousApi }) => {
-    const user = createUserData({ email: `  trim-${createUserData().email}  ` });
+  test('trims email whitespace for duplicate detection', async ({
+    anonymousApi,
+  }) => {
+    const user = createUserData({
+      email: `  trim-${createUserData().email}  `,
+    });
 
     const first = await anonymousApi.signup({
       user: user.email,

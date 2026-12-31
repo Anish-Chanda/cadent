@@ -58,31 +58,44 @@ void main() {
 
       test('returns false when location services are disabled', () async {
         mockGeolocator.isLocationServiceEnabledResult = false;
-        expect(await LocationPermissionService.hasLocationPermission(), isFalse);
+        expect(
+          await LocationPermissionService.hasLocationPermission(),
+          isFalse,
+        );
       });
 
       test('returns false when permission is denied', () async {
         mockGeolocator.checkPermissionResult = LocationPermission.denied;
-        expect(await LocationPermissionService.hasLocationPermission(), isFalse);
+        expect(
+          await LocationPermissionService.hasLocationPermission(),
+          isFalse,
+        );
       });
     });
 
     group('requestLocationPermission', () {
       test('returns true if permission is already granted', () async {
         mockGeolocator.checkPermissionResult = LocationPermission.always;
-        expect(await LocationPermissionService.requestLocationPermission(), isTrue);
+        expect(
+          await LocationPermissionService.requestLocationPermission(),
+          isTrue,
+        );
       });
 
       test('returns false if location services are disabled', () async {
         mockGeolocator.isLocationServiceEnabledResult = false;
-        expect(await LocationPermissionService.requestLocationPermission(), isFalse);
+        expect(
+          await LocationPermissionService.requestLocationPermission(),
+          isFalse,
+        );
       });
 
       test('requests permission and returns true if granted', () async {
         mockGeolocator.checkPermissionResult = LocationPermission.denied;
         mockGeolocator.requestPermissionResult = LocationPermission.whileInUse;
 
-        final result = await LocationPermissionService.requestLocationPermission();
+        final result =
+            await LocationPermissionService.requestLocationPermission();
 
         expect(result, isTrue);
       });
@@ -91,7 +104,8 @@ void main() {
         mockGeolocator.checkPermissionResult = LocationPermission.denied;
         mockGeolocator.requestPermissionResult = LocationPermission.denied;
 
-        final result = await LocationPermissionService.requestLocationPermission();
+        final result =
+            await LocationPermissionService.requestLocationPermission();
 
         expect(result, isFalse);
       });
@@ -99,7 +113,8 @@ void main() {
       test('returns false if permission is permanently denied', () async {
         mockGeolocator.checkPermissionResult = LocationPermission.deniedForever;
 
-        final result = await LocationPermissionService.requestLocationPermission();
+        final result =
+            await LocationPermissionService.requestLocationPermission();
 
         expect(result, isFalse);
       });

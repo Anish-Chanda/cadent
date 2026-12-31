@@ -315,55 +315,55 @@ func (s *PostgresDB) GetActivitiesByUserIDAndDate(ctx context.Context, userID st
 
 	var activities []models.Activity
 	for rows.Next() {
-        var activity models.Activity
-        err := rows.Scan(
-            &activity.ID,
-            &activity.UserID,
-            &activity.ClientActivityID,
-            &activity.Title,
-            &activity.Description,
-            &activity.ActivityType,
-            &activity.StartTime,
-            &activity.EndTime,
-            &activity.ElapsedTime,
-            &activity.DistanceM,
-            &activity.ElevationGainM,
-            &activity.ElevationLossM,
-            &activity.MaxHeightM,
-            &activity.MinHeightM,
-            &activity.AvgSpeedMps,
-            &activity.MaxSpeedMps,
-            &activity.AvgHRBpm,
-            &activity.MaxHRBpm,
-            &activity.ProcessingVer,
-            &activity.Polyline,
-            &activity.BBoxMinLat,
-            &activity.BBoxMinLon,
-            &activity.BBoxMaxLat,
-            &activity.BBoxMaxLon,
-            &activity.StartLat,
-            &activity.StartLon,
-            &activity.EndLat,
-            &activity.EndLon,
-            &activity.FileURL,
-            &activity.CreatedAt,
-            &activity.UpdatedAt,
-        )
-        if err != nil {
-            s.log.Error(fmt.Sprintf("Error scanning activity row for user: %s", userID), err)
-            return nil, nil, fmt.Errorf("failed to scan activity: %w", err)
-        }
-        activities = append(activities, activity)
-    }
+		var activity models.Activity
+		err := rows.Scan(
+			&activity.ID,
+			&activity.UserID,
+			&activity.ClientActivityID,
+			&activity.Title,
+			&activity.Description,
+			&activity.ActivityType,
+			&activity.StartTime,
+			&activity.EndTime,
+			&activity.ElapsedTime,
+			&activity.DistanceM,
+			&activity.ElevationGainM,
+			&activity.ElevationLossM,
+			&activity.MaxHeightM,
+			&activity.MinHeightM,
+			&activity.AvgSpeedMps,
+			&activity.MaxSpeedMps,
+			&activity.AvgHRBpm,
+			&activity.MaxHRBpm,
+			&activity.ProcessingVer,
+			&activity.Polyline,
+			&activity.BBoxMinLat,
+			&activity.BBoxMinLon,
+			&activity.BBoxMaxLat,
+			&activity.BBoxMaxLon,
+			&activity.StartLat,
+			&activity.StartLon,
+			&activity.EndLat,
+			&activity.EndLon,
+			&activity.FileURL,
+			&activity.CreatedAt,
+			&activity.UpdatedAt,
+		)
+		if err != nil {
+			s.log.Error(fmt.Sprintf("Error scanning activity row for user: %s", userID), err)
+			return nil, nil, fmt.Errorf("failed to scan activity: %w", err)
+		}
+		activities = append(activities, activity)
+	}
 
-    if err = rows.Err(); err != nil {
-        s.log.Error(fmt.Sprintf("Row iteration error for user: %s", userID), err)
-        return nil, nil, fmt.Errorf("failed to iterate activities: %w", err)
-    }
+	if err = rows.Err(); err != nil {
+		s.log.Error(fmt.Sprintf("Row iteration error for user: %s", userID), err)
+		return nil, nil, fmt.Errorf("failed to iterate activities: %w", err)
+	}
 
-    s.log.Debug(fmt.Sprintf("Successfully retrieved %d activities for user: %s", len(activities), userID))
+	s.log.Debug(fmt.Sprintf("Successfully retrieved %d activities for user: %s", len(activities), userID))
 
-    queryPlanned := `
+	queryPlanned := `
         SELECT
             id, user_id, title, description, type,
             start_time, planned_distance_m, planned_duration_s,
@@ -375,48 +375,48 @@ func (s *PostgresDB) GetActivitiesByUserIDAndDate(ctx context.Context, userID st
         ORDER BY start_time DESC
     `
 
-    rowsPlanned, errPlanned := s.pool.Query(ctx, queryPlanned, userID, start_date, end_date)
-    if errPlanned != nil {
-        s.log.Error(fmt.Sprintf("Database error while fetching planned activities for user: %s", userID), errPlanned)
-        return nil, nil, fmt.Errorf("failed to get planned activities: %w", errPlanned)
-    }
-    defer rowsPlanned.Close()
+	rowsPlanned, errPlanned := s.pool.Query(ctx, queryPlanned, userID, start_date, end_date)
+	if errPlanned != nil {
+		s.log.Error(fmt.Sprintf("Database error while fetching planned activities for user: %s", userID), errPlanned)
+		return nil, nil, fmt.Errorf("failed to get planned activities: %w", errPlanned)
+	}
+	defer rowsPlanned.Close()
 
-    var plannedActivities []models.PlannedActivity
-    for rowsPlanned.Next() {
-        var plannedActivity models.PlannedActivity
-        errPlanned := rowsPlanned.Scan(
-            &plannedActivity.ID,
-            &plannedActivity.UserID,
-            &plannedActivity.Title,
-            &plannedActivity.Description,
-            &plannedActivity.Type,
-            &plannedActivity.StartTime,
-            &plannedActivity.PlannedDistanceM,
-            &plannedActivity.PlannedDurationS,
-            &plannedActivity.PlannedElevationGainM,
-            &plannedActivity.TargetAvgSpeedMps,
-            &plannedActivity.TargetPowerWatt,
-            &plannedActivity.MatchedActivityID,
-            &plannedActivity.UserTrainingPlanID,
-            &plannedActivity.PlanSequenceIndex,
-            &plannedActivity.CreatedAt,
-            &plannedActivity.UpdatedAt,
-        )
-        if errPlanned != nil {
-            s.log.Error(fmt.Sprintf("Error scanning planned activity row for user: %s", userID), errPlanned)
-            return nil, nil, fmt.Errorf("failed to scan planned activity: %w", errPlanned)
-        }
-        plannedActivities = append(plannedActivities, plannedActivity)
-    }
+	var plannedActivities []models.PlannedActivity
+	for rowsPlanned.Next() {
+		var plannedActivity models.PlannedActivity
+		errPlanned := rowsPlanned.Scan(
+			&plannedActivity.ID,
+			&plannedActivity.UserID,
+			&plannedActivity.Title,
+			&plannedActivity.Description,
+			&plannedActivity.Type,
+			&plannedActivity.StartTime,
+			&plannedActivity.PlannedDistanceM,
+			&plannedActivity.PlannedDurationS,
+			&plannedActivity.PlannedElevationGainM,
+			&plannedActivity.TargetAvgSpeedMps,
+			&plannedActivity.TargetPowerWatt,
+			&plannedActivity.MatchedActivityID,
+			&plannedActivity.UserTrainingPlanID,
+			&plannedActivity.PlanSequenceIndex,
+			&plannedActivity.CreatedAt,
+			&plannedActivity.UpdatedAt,
+		)
+		if errPlanned != nil {
+			s.log.Error(fmt.Sprintf("Error scanning planned activity row for user: %s", userID), errPlanned)
+			return nil, nil, fmt.Errorf("failed to scan planned activity: %w", errPlanned)
+		}
+		plannedActivities = append(plannedActivities, plannedActivity)
+	}
 
-    if errPlanned = rowsPlanned.Err(); errPlanned != nil {
-        s.log.Error(fmt.Sprintf("Row iteration error for user: %s", userID), errPlanned)
-        return nil, nil, fmt.Errorf("failed to iterate planned activities: %w", errPlanned)
-    }
-    s.log.Debug(fmt.Sprintf("Successfully retrieved %d planned activities for user: %s", len(plannedActivities), userID))
+	if errPlanned = rowsPlanned.Err(); errPlanned != nil {
+		s.log.Error(fmt.Sprintf("Row iteration error for user: %s", userID), errPlanned)
+		return nil, nil, fmt.Errorf("failed to iterate planned activities: %w", errPlanned)
+	}
+	s.log.Debug(fmt.Sprintf("Successfully retrieved %d planned activities for user: %s", len(plannedActivities), userID))
 
-    return activities, plannedActivities, nil
+	return activities, plannedActivities, nil
 }
 
 // CheckIdempotency checks if a client activity ID already exists

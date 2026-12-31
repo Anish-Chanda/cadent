@@ -50,7 +50,9 @@ export function TrainingPlanImportModal({
 	const titleInputId = React.useId();
 	const descriptionInputId = React.useId();
 
-	const [startDate, setStartDate] = React.useState(format(new Date(), "yyyy-MM-dd"));
+	const [startDate, setStartDate] = React.useState(
+		format(new Date(), "yyyy-MM-dd"),
+	);
 	const [workoutsPerWeekInput, setWorkoutsPerWeekInput] = React.useState("1");
 	const [title, setTitle] = React.useState("");
 	const [description, setDescription] = React.useState("");
@@ -62,7 +64,9 @@ export function TrainingPlanImportModal({
 		}
 
 		setStartDate(format(new Date(), "yyyy-MM-dd"));
-		setWorkoutsPerWeekInput(String(clampWorkoutsPerWeek(plan.recommended_workouts_per_week)));
+		setWorkoutsPerWeekInput(
+			String(clampWorkoutsPerWeek(plan.recommended_workouts_per_week)),
+		);
 		setTitle(plan.title);
 		setDescription(plan.description ?? "");
 		setError("");
@@ -135,11 +139,15 @@ export function TrainingPlanImportModal({
 	}
 
 	const handleDecrement = () => {
-		setWorkoutsPerWeekInput(String(clampWorkoutsPerWeek(resolvedWorkoutsPerWeek - 1)));
+		setWorkoutsPerWeekInput(
+			String(clampWorkoutsPerWeek(resolvedWorkoutsPerWeek - 1)),
+		);
 	};
 
 	const handleIncrement = () => {
-		setWorkoutsPerWeekInput(String(clampWorkoutsPerWeek(resolvedWorkoutsPerWeek + 1)));
+		setWorkoutsPerWeekInput(
+			String(clampWorkoutsPerWeek(resolvedWorkoutsPerWeek + 1)),
+		);
 	};
 
 	const handleWorkoutsBlur = () => {
@@ -185,15 +193,18 @@ export function TrainingPlanImportModal({
 	};
 
 	return (
-		<div
-			className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-			onClick={onClose}
-		>
-			<div
-				className="bg-card h-[88vh] w-[95vw] max-w-330 rounded-xl border shadow-lg"
-				onClick={(event) => event.stopPropagation()}
-			>
-				<form onSubmit={handleSubmit} className="flex h-full flex-col overflow-hidden">
+		<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+			<button
+				type="button"
+				aria-label="Close import dialog"
+				className="absolute inset-0 bg-black/60"
+				onClick={onClose}
+			/>
+			<div className="bg-card relative z-10 h-[88vh] w-[95vw] max-w-330 rounded-xl border shadow-lg">
+				<form
+					onSubmit={handleSubmit}
+					className="flex h-full flex-col overflow-hidden"
+				>
 					<div className="flex items-start justify-between gap-3 border-b px-6 py-5">
 						<div>
 							<h2 className="text-xl font-bold">Import Training Plan</h2>
@@ -223,7 +234,9 @@ export function TrainingPlanImportModal({
 							</div>
 
 							<div className="grid gap-2">
-								<Label htmlFor={workoutsInputId}>Selected Workouts Per Week</Label>
+								<Label htmlFor={workoutsInputId}>
+									Selected Workouts Per Week
+								</Label>
 								<div className="grid grid-cols-[40px_minmax(0,1fr)_40px] gap-2">
 									<Button
 										type="button"
@@ -241,7 +254,9 @@ export function TrainingPlanImportModal({
 										max={7}
 										step={1}
 										value={workoutsPerWeekInput}
-										onChange={(event) => setWorkoutsPerWeekInput(event.target.value)}
+										onChange={(event) =>
+											setWorkoutsPerWeekInput(event.target.value)
+										}
 										onBlur={handleWorkoutsBlur}
 										className="text-center"
 									/>
@@ -255,8 +270,10 @@ export function TrainingPlanImportModal({
 									</Button>
 								</div>
 								<p className="text-xs text-muted-foreground">
-									Original recommended load: {plan.recommended_workouts_per_week} workout
-									{plan.recommended_workouts_per_week === 1 ? "" : "s"} per week.
+									Original recommended load:{" "}
+									{plan.recommended_workouts_per_week} workout
+									{plan.recommended_workouts_per_week === 1 ? "" : "s"} per
+									week.
 								</p>
 							</div>
 

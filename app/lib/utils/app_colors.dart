@@ -7,11 +7,11 @@ class AppColors {
 
   // Brand colors
   static const Color primaryBlue = Color(0xFF59c4f7);
-  
+
   // Gradient colors (used in buttons, backgrounds)
   static const Color gradientGreenStart = Color(0xFF4CAF50);
   static const Color gradientGreenEnd = Color(0xFF45a049);
-  
+
   // Semantic colors (can be extended as needed)
   // These complement the theme's ColorScheme but provide app-specific colors
   static const Color successGreen = Color(0xFF4CAF50);

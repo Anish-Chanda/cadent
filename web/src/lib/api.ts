@@ -232,20 +232,26 @@ export function importTrainingPlan(
 	id: string,
 	data: ImportTrainingPlanRequest,
 ): Promise<ImportTrainingPlanResponse> {
-	return request<ImportTrainingPlanResponse>(`/v1/training-plans/${id}/import`, {
-		method: "POST",
-		body: JSON.stringify(data),
-	});
+	return request<ImportTrainingPlanResponse>(
+		`/v1/training-plans/${id}/import`,
+		{
+			method: "POST",
+			body: JSON.stringify(data),
+		},
+	);
 }
 
 export function importTrainingPlanDryRun(
 	id: string,
 	data: ImportTrainingPlanDryRunRequest,
 ): Promise<GetCalendarResponse> {
-	return request<GetCalendarResponse>(`/v1/training-plans/${id}/import/dry-run`, {
-		method: "POST",
-		body: JSON.stringify(data),
-	});
+	return request<GetCalendarResponse>(
+		`/v1/training-plans/${id}/import/dry-run`,
+		{
+			method: "POST",
+			body: JSON.stringify(data),
+		},
+	);
 }
 
 export interface PlannedActivity {
@@ -294,10 +300,14 @@ export const getCalendar = async (startDate?: string, endDate?: string) => {
 	if (startDate) searchParams.append("startDate", startDate);
 	if (endDate) searchParams.append("endDate", endDate);
 
-	return request<GetCalendarResponse>(`/v1/calendar?${searchParams.toString()}`);
+	return request<GetCalendarResponse>(
+		`/v1/calendar?${searchParams.toString()}`,
+	);
 };
 
-export const createPlannedActivity = async (data: CreatePlannedActivityRequest) => {
+export const createPlannedActivity = async (
+	data: CreatePlannedActivityRequest,
+) => {
 	return request<CreatePlannedActivityResponse>("/v1/activities/plan", {
 		method: "POST",
 		body: JSON.stringify(data),

@@ -30,7 +30,9 @@ export class CadentApi {
   }
 
   login(user: string, passwd: string): Promise<APIResponse> {
-    return this.context.post('/api/auth/local/login', { form: { user, passwd } });
+    return this.context.post('/api/auth/local/login', {
+      form: { user, passwd },
+    });
   }
 
   logout(): Promise<APIResponse> {
@@ -67,8 +69,14 @@ export class CadentApi {
     return this.context.get('/api/v1/activities');
   }
 
-  uploadActivity(file: UploadFile, options: UploadOptions = {}): Promise<APIResponse> {
-    const multipart: Record<string, string | { name: string; mimeType: string; buffer: Buffer }> = {
+  uploadActivity(
+    file: UploadFile,
+    options: UploadOptions = {},
+  ): Promise<APIResponse> {
+    const multipart: Record<
+      string,
+      string | { name: string; mimeType: string; buffer: Buffer }
+    > = {
       file: {
         name: file.name,
         mimeType: 'application/octet-stream',
@@ -105,7 +113,10 @@ export class CadentApi {
     return this.context.post('/api/v1/activities/upload', { multipart });
   }
 
-  getStreams(activityId: string, options: StreamOptions = {}): Promise<APIResponse> {
+  getStreams(
+    activityId: string,
+    options: StreamOptions = {},
+  ): Promise<APIResponse> {
     const params: Record<string, string> = {};
     if (options.lod !== undefined) {
       params.lod = options.lod;
@@ -114,10 +125,14 @@ export class CadentApi {
       params.type = options.types.join(',');
     }
 
-    return this.context.get(`/api/v1/activities/${activityId}/streams`, { params });
+    return this.context.get(`/api/v1/activities/${activityId}/streams`, {
+      params,
+    });
   }
 
-  createPlannedActivity(body: CreatePlannedActivityRequest): Promise<APIResponse> {
+  createPlannedActivity(
+    body: CreatePlannedActivityRequest,
+  ): Promise<APIResponse> {
     return this.context.post('/api/v1/activities/plan', { data: body });
   }
 
@@ -130,10 +145,14 @@ export class CadentApi {
   }
 
   getCalendar(startDate: string, endDate: string): Promise<APIResponse> {
-    return this.context.get('/api/v1/calendar', { params: { startDate, endDate } });
+    return this.context.get('/api/v1/calendar', {
+      params: { startDate, endDate },
+    });
   }
 
-  listTrainingPlans(params: { q?: string; activity_type?: string } = {}): Promise<APIResponse> {
+  listTrainingPlans(
+    params: { q?: string; activity_type?: string } = {},
+  ): Promise<APIResponse> {
     return this.context.get('/api/v1/training-plans', { params });
   }
 
@@ -141,7 +160,13 @@ export class CadentApi {
     return this.context.get(`/api/v1/training-plans/${planId}/workouts`);
   }
 
-  dryRunImport(planId: string, body: ImportDryRunRequest): Promise<APIResponse> {
-    return this.context.post(`/api/v1/training-plans/${planId}/import/dry-run`, { data: body });
+  dryRunImport(
+    planId: string,
+    body: ImportDryRunRequest,
+  ): Promise<APIResponse> {
+    return this.context.post(
+      `/api/v1/training-plans/${planId}/import/dry-run`,
+      { data: body },
+    );
   }
 }

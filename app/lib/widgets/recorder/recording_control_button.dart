@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/recording_session_model.dart';
 import '../../utils/app_spacing.dart';
 
@@ -35,12 +36,16 @@ class RecordingControlButton extends StatelessWidget {
         width: AppSpacing.xxxl,
         height: AppSpacing.xxxl,
         decoration: BoxDecoration(
-          color: model.isRecording ? theme.colorScheme.error : theme.colorScheme.primary,
+          color: model.isRecording
+              ? theme.colorScheme.error
+              : theme.colorScheme.primary,
           borderRadius: BorderRadius.circular(AppSpacing.radiusXL),
         ),
         child: Icon(
           model.isRecording ? Icons.pause : Icons.play_arrow,
-          color: model.isRecording ? theme.colorScheme.onError : theme.colorScheme.onPrimary,
+          color: model.isRecording
+              ? theme.colorScheme.onError
+              : theme.colorScheme.onPrimary,
           size: AppSpacing.iconSM,
         ),
       ),

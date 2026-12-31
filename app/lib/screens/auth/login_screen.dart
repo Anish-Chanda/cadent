@@ -45,9 +45,8 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          errorSnackBar(e, 'Login failed', context),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(errorSnackBar(e, 'Login failed', context));
       }
     }
   }
@@ -114,7 +113,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     onPressed: () {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
-                                          builder: (context) => const SignupScreen(),
+                                          builder: (context) =>
+                                              const SignupScreen(),
                                         ),
                                       );
                                     },

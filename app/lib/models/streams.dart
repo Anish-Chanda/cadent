@@ -55,7 +55,9 @@ class StreamsModel {
     } else if (streamsRaw is List) {
       for (final item in streamsRaw) {
         if (item is Map && item['type'] != null && item['values'] is List) {
-          rawStreams[item['type'] as String] = List<dynamic>.from(item['values'] as List);
+          rawStreams[item['type'] as String] = List<dynamic>.from(
+            item['values'] as List,
+          );
         }
       }
     }
@@ -63,15 +65,22 @@ class StreamsModel {
     final summaryMap = <String, StreamSummaryStat>{};
     if (j['summary'] is Map) {
       (j['summary'] as Map).forEach((k, v) {
-        if (v is Map) summaryMap[k as String] = StreamSummaryStat.fromJson(Map<String, dynamic>.from(v));
+        if (v is Map)
+          summaryMap[k as String] = StreamSummaryStat.fromJson(
+            Map<String, dynamic>.from(v),
+          );
       });
     }
 
     // support snake_case keys from backend
-    final activityId = j['activityId'] as String? ?? j['activity_id'] as String? ?? '';
-    final indexBy = j['indexBy'] as String? ?? j['index_by'] as String? ?? 'time';
+    final activityId =
+        j['activityId'] as String? ?? j['activity_id'] as String? ?? '';
+    final indexBy =
+        j['indexBy'] as String? ?? j['index_by'] as String? ?? 'time';
     final lod = j['lod'] as String? ?? j['lod'] as String? ?? 'auto';
-    final used = (j['used'] is Map) ? Map<String, dynamic>.from(j['used'] as Map) : null;
+    final used = (j['used'] is Map)
+        ? Map<String, dynamic>.from(j['used'] as Map)
+        : null;
 
     return StreamsModel(
       activityId: activityId,
@@ -110,6 +119,8 @@ class StreamsModel {
   /// offsets instead of absolute epoch times.
   List<DateTime> timeStampsFrom(DateTime base) {
     final offsets = timeOffsetsSeconds();
-    return offsets.map((s) => base.add(Duration(milliseconds: (s * 1000).round()))).toList();
+    return offsets
+        .map((s) => base.add(Duration(milliseconds: (s * 1000).round())))
+        .toList();
   }
 }

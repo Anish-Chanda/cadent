@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_size.dart';
 import '../../utils/app_colors.dart';
@@ -38,8 +39,10 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveWidth = width ?? double.infinity;
-    final effectiveBackgroundColor = backgroundColor ?? Theme.of(context).colorScheme.primary;
-    final effectiveTextColor = textColor ?? Theme.of(context).colorScheme.onPrimary;
+    final effectiveBackgroundColor =
+        backgroundColor ?? Theme.of(context).colorScheme.primary;
+    final effectiveTextColor =
+        textColor ?? Theme.of(context).colorScheme.onPrimary;
 
     Widget button = SizedBox(
       width: effectiveWidth,
@@ -47,7 +50,9 @@ class PrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: hasGradient ? Colors.transparent : effectiveBackgroundColor,
+          backgroundColor: hasGradient
+              ? Colors.transparent
+              : effectiveBackgroundColor,
           shadowColor: hasGradient ? Colors.transparent : null,
           shape: RoundedRectangleBorder(
             borderRadius: AppSpacing.borderRadiusFull,
@@ -80,7 +85,9 @@ class PrimaryButton extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: gradientColors ?? [AppColors.gradientGreenStart, AppColors.gradientGreenEnd],
+            colors:
+                gradientColors ??
+                [AppColors.gradientGreenStart, AppColors.gradientGreenEnd],
           ),
           borderRadius: AppSpacing.borderRadiusFull,
         ),

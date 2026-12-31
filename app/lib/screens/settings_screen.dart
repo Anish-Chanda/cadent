@@ -1,6 +1,7 @@
 import 'package:cadent/utils/error_toasts.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/auth_provider.dart';
 import '../providers/app_settings_provider.dart';
 import '../models/app_settings.dart';
@@ -29,7 +30,9 @@ class SettingsScreen extends StatelessWidget {
                   leading: const Icon(Icons.account_circle),
                   title: const Text('Account'),
                   subtitle: Text(
-                    auth.email?.isNotEmpty == true ? auth.email! : 'Not signed in',
+                    auth.email?.isNotEmpty == true
+                        ? auth.email!
+                        : 'Not signed in',
                   ),
                 ),
               ),
@@ -43,9 +46,9 @@ class SettingsScreen extends StatelessWidget {
                       leading: const Icon(Icons.account_circle),
                       title: const Text('Display Name'),
                       subtitle: Text(
-                        auth.name?.isNotEmpty == true 
-                          ? auth.name! 
-                          : "Loading...", // Show loading
+                        auth.name?.isNotEmpty == true
+                            ? auth.name!
+                            : "Loading...", // Show loading
                       ),
                       trailing: const Icon(Icons.edit), // optional edit icon
                       onTap: () async {
@@ -58,19 +61,27 @@ class SettingsScreen extends StatelessWidget {
                               title: const Text('Enter new display name'),
                               content: TextField(
                                 autofocus: true,
-                                decoration: const InputDecoration(hintText: 'New name'),
-                                controller: TextEditingController(text: tempName),
+                                decoration: const InputDecoration(
+                                  hintText: 'New name',
+                                ),
+                                controller: TextEditingController(
+                                  text: tempName,
+                                ),
                                 onChanged: (value) {
                                   tempName = value;
                                 },
                               ),
                               actions: [
                                 TextButton(
-                                  onPressed: () => Navigator.pop(context), // cancel
+                                  onPressed: () =>
+                                      Navigator.pop(context), // cancel
                                   child: const Text('Cancel'),
                                 ),
                                 TextButton(
-                                  onPressed: () => Navigator.pop(context, tempName), // submit
+                                  onPressed: () => Navigator.pop(
+                                    context,
+                                    tempName,
+                                  ), // submit
                                   child: const Text('Save'),
                                 ),
                               ],
@@ -78,13 +89,23 @@ class SettingsScreen extends StatelessWidget {
                           },
                         );
                         // Update provider if a new name was entered
-                        if (newName != null && newName.trim().isNotEmpty && newName.trim() != auth.name) {
-                          final trimmedName = newName.trim();                          
+                        if (newName != null &&
+                            newName.trim().isNotEmpty &&
+                            newName.trim() != auth.name) {
+                          final trimmedName = newName.trim();
                           final success = await auth.updateName(trimmedName);
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              success ? successSnackBar('Name updated successfully', context) :
-                              errorSnackBar(null, 'Failed to update name', context),
+                              success
+                                  ? successSnackBar(
+                                      'Name updated successfully',
+                                      context,
+                                    )
+                                  : errorSnackBar(
+                                      null,
+                                      'Failed to update name',
+                                      context,
+                                    ),
                             );
                           }
                         }
@@ -111,9 +132,7 @@ class SettingsScreen extends StatelessWidget {
                     child: ListTile(
                       leading: const Icon(Icons.brightness_6),
                       title: const Text('Theme'),
-                      subtitle: Text(
-                        settingsController.themeModeDisplayName,
-                      ),
+                      subtitle: Text(settingsController.themeModeDisplayName),
                       trailing: Switch(
                         value: settingsController.isDarkMode,
                         onChanged: (value) {
@@ -164,16 +183,21 @@ class SettingsScreen extends StatelessWidget {
                   );
                 },
               ),
-             AppSpacing.gapMD,
+              AppSpacing.gapMD,
 
               Consumer<AppSettingsProvider>(
                 builder: (context, settingsController, child) {
                   return Card(
                     child: ListTile(
-                      leading: Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
+                      leading: Icon(
+                        Icons.logout,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                       title: Text(
                         'Sign Out',
-                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                       onTap: () async {
                         try {
@@ -191,18 +215,17 @@ class SettingsScreen extends StatelessWidget {
                   );
                 },
               ),
-              
+
               const SizedBox(height: 16),
-              
+
               // Version information
               Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(
                     AppVersion.fullVersion,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: Colors.grey),
                   ),
                 ),
               ),

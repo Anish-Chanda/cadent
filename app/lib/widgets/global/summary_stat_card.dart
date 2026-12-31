@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_size.dart';
 
@@ -37,7 +38,11 @@ class SummaryStatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor ?? Theme.of(context).colorScheme.surface,
         borderRadius: AppSpacing.borderRadiusMD,
-        border: Border.all(color: borderColor ?? Theme.of(context).colorScheme.outline.withOpacity(0.2)),
+        border: Border.all(
+          color:
+              borderColor ??
+              Theme.of(context).colorScheme.outline.withOpacity(0.2),
+        ),
       ),
       child: Column(
         children: [

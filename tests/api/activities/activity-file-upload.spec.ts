@@ -15,8 +15,13 @@ import type {
 
 const streamTypes = ['time', 'distance', 'elevation', 'speed'];
 
-async function getActivity(session: TestSession, id: string): Promise<ActivityResult> {
-  const body = await expectJson<GetActivitiesResponse>(await session.api.listActivities());
+async function getActivity(
+  session: TestSession,
+  id: string,
+): Promise<ActivityResult> {
+  const body = await expectJson<GetActivitiesResponse>(
+    await session.api.listActivities(),
+  );
   const activity = body.activities.find((item) => item.id === id);
   expect(activity, `activity ${id} should be listed`).toBeDefined();
   return activity as ActivityResult;
@@ -30,7 +35,9 @@ test.describe('activity file upload', () => {
     expect(response.status()).toBe(401);
   });
 
-  test('uploads a GPX file with embedded elevation and streams', async ({ session }) => {
+  test('uploads a GPX file with embedded elevation and streams', async ({
+    session,
+  }) => {
     test.slow();
 
     const upload = await session.api.uploadActivity(
@@ -43,7 +50,10 @@ test.describe('activity file upload', () => {
 
     const activity = await getActivity(session, id);
     expectActivityShape(activity);
-    expect(activity).toMatchObject({ type: 'road_biking', title: 'Bike ride to McFarland' });
+    expect(activity).toMatchObject({
+      type: 'road_biking',
+      title: 'Bike ride to McFarland',
+    });
     expect(activity.description).toBe('');
 
     expect(activity.stats.elevation_gain_m).toBeGreaterThan(90);
@@ -122,16 +132,23 @@ test.describe('activity file upload', () => {
   });
 
   test('rejects a request without a file field', async ({ session }) => {
-    const response = await session.api.uploadActivityWithoutFile({ enrich: false });
+    const response = await session.api.uploadActivityWithoutFile({
+      enrich: false,
+    });
     expect(response.status()).toBe(400);
   });
 
-  test('uploads a FIT file with embedded elevation and streams', async ({ session }) => {
+  test('uploads a FIT file with embedded elevation and streams', async ({
+    session,
+  }) => {
     test.slow();
 
-    const upload = await session.api.uploadActivity(readTestFile('Morning_Run.fit'), {
-      enrich: false,
-    });
+    const upload = await session.api.uploadActivity(
+      readTestFile('Morning_Run.fit'),
+      {
+        enrich: false,
+      },
+    );
     expect(upload.status()).toBe(201);
     const { id } = await expectJson<UploadResponse>(upload);
     expect(id).toMatch(UUID_PATTERN);

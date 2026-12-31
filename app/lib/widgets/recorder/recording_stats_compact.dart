@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/recording_session_model.dart';
 import '../../utils/app_spacing.dart';
 import '../global/compact_stat.dart';
@@ -39,7 +40,10 @@ class RecordingStatsCompact extends StatelessWidget {
             GestureDetector(
               onTap: onActivityTypeSelect,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceVariant,
                   borderRadius: BorderRadius.circular(20),
@@ -49,13 +53,11 @@ class RecordingStatsCompact extends StatelessWidget {
                   children: [
                     Text(
                       model.activityType.displayName,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w500),
                     ),
                     const Spacer(),
-                    const Icon(
-                      Icons.keyboard_arrow_down,
-                      size: 20,
-                    ),
+                    const Icon(Icons.keyboard_arrow_down, size: 20),
                   ],
                 ),
               ),
@@ -71,16 +73,12 @@ class RecordingStatsCompact extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Time',
-                      style: TextStyle(
-                        fontSize: 12,
-                      ),
-                    ),
+                    const Text('Time', style: TextStyle(fontSize: 12)),
                     const SizedBox(height: 2),
                     Text(
                       model.formattedTime,
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -93,7 +91,7 @@ class RecordingStatsCompact extends StatelessWidget {
                   if (model.isRecording || model.isPaused)
                     GestureDetector(
                       onTap: model.isRecording ? onPause : onResume,
-                        child: Container(
+                      child: Container(
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
@@ -138,20 +136,23 @@ class RecordingStatsCompact extends StatelessWidget {
                     GestureDetector(
                       onTap: onStart,
                       child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary,
-                            borderRadius: BorderRadius.circular(25),
-                          ),
-                          child: Text(
-                            'Start',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onPrimary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary,
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+                        child: Text(
+                          'Start',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
+                      ),
                     ),
                 ],
               ),
@@ -184,4 +185,3 @@ class RecordingStatsCompact extends StatelessWidget {
     );
   }
 }
-

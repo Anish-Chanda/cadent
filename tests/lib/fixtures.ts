@@ -32,7 +32,10 @@ export const test = base.extend<Fixtures>({
   createSession: async ({ playwright }, use) => {
     const contexts: APIRequestContext[] = [];
 
-    const createSession: CreateSession = async (overrides = {}, options = {}) => {
+    const createSession: CreateSession = async (
+      overrides = {},
+      options = {},
+    ) => {
       const context = await playwright.request.newContext({
         baseURL,
         timeout: requestTimeout,

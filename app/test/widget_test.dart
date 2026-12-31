@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'Mocks/mock_auth_provider.dart';
+
 import 'package:cadent/providers/auth_provider.dart';
 import 'package:cadent/providers/activities_provider.dart';
 import 'package:cadent/providers/app_settings_provider.dart';
@@ -23,7 +24,6 @@ import 'package:cadent/screens/settings_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-
   testWidgets('Cadent test', (WidgetTester tester) async {
     final authProvider = MockAuthProvider();
     when(() => authProvider.status).thenReturn(AuthStatus.authenticated);
@@ -78,9 +78,7 @@ void main() {
             create: (_) => ThemeProvider(AppTheme.lightTheme),
           ),
         ],
-        child: const MaterialApp(
-          home: MainLayout(),
-        ),
+        child: const MaterialApp(home: MainLayout()),
       ),
     );
     await tester.pump();
@@ -125,9 +123,7 @@ void main() {
             create: (_) => ThemeProvider(AppTheme.lightTheme),
           ),
         ],
-        child: const MaterialApp(
-          home: RecorderScreen(),
-        ),
+        child: const MaterialApp(home: RecorderScreen()),
       ),
     );
 
