@@ -1,10 +1,5 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import type {
-  CreateActivityRequest,
-  CreatePlannedActivityRequest,
-  ImportDryRunRequest,
-  SignupRequest,
-} from './types';
+import type { CreateActivityRequest, SignupRequest } from './types';
 
 export interface UploadFile {
   name: string;
@@ -130,43 +125,9 @@ export class CadentApi {
     });
   }
 
-  createPlannedActivity(
-    body: CreatePlannedActivityRequest,
-  ): Promise<APIResponse> {
-    return this.context.post('/api/v1/activities/plan', { data: body });
-  }
-
-  updatePlannedActivity(body: Record<string, unknown>): Promise<APIResponse> {
-    return this.context.patch('/api/v1/activities/plan', { data: body });
-  }
-
-  deletePlannedActivity(id: string): Promise<APIResponse> {
-    return this.context.delete('/api/v1/activities/plan', { data: { id } });
-  }
-
   getCalendar(startDate: string, endDate: string): Promise<APIResponse> {
     return this.context.get('/api/v1/calendar', {
       params: { startDate, endDate },
     });
-  }
-
-  listTrainingPlans(
-    params: { q?: string; activity_type?: string } = {},
-  ): Promise<APIResponse> {
-    return this.context.get('/api/v1/training-plans', { params });
-  }
-
-  getTrainingPlanWorkouts(planId: string): Promise<APIResponse> {
-    return this.context.get(`/api/v1/training-plans/${planId}/workouts`);
-  }
-
-  dryRunImport(
-    planId: string,
-    body: ImportDryRunRequest,
-  ): Promise<APIResponse> {
-    return this.context.post(
-      `/api/v1/training-plans/${planId}/import/dry-run`,
-      { data: body },
-    );
   }
 }

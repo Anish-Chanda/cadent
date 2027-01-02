@@ -1,10 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
-import type {
-  CreateActivityRequest,
-  CreatePlannedActivityRequest,
-  Sample,
-} from './types';
+import type { CreateActivityRequest, Sample } from './types';
 import { testDataPath } from './test-data';
 
 export interface TestUser {
@@ -54,23 +50,6 @@ export function loadActivityFixture(
   return {
     ...data,
     client_activity_id: randomUUID(),
-    ...overrides,
-  };
-}
-
-export function createPlannedActivityPayload(
-  overrides: Partial<CreatePlannedActivityRequest> = {},
-): CreatePlannedActivityRequest {
-  return {
-    title: 'E2E Planned Ride',
-    description: 'Steady aerobic ride created by Playwright',
-    activityType: 'road_biking',
-    startTime: '2026-04-15T06:00:00Z',
-    plannedDistanceMeter: 30000,
-    plannedDurationSecond: 5400,
-    plannedElevationGainMeter: 500,
-    targetAverageSpeedMeterPerSecond: 5.56,
-    targetPowerWatt: 200,
     ...overrides,
   };
 }

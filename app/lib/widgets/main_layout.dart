@@ -1,5 +1,4 @@
 import 'package:cadent/screens/recorder_screen.dart';
-import 'package:cadent/screens/training_plans_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../screens/home_screen.dart';
@@ -17,11 +16,7 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> {
   int _selectedIndex = 0;
 
-  static const List<Widget> _pages = <Widget>[
-    HomeScreen(),
-    TrainingPlansScreen(),
-    SettingsScreen(),
-  ];
+  static const List<Widget> _pages = <Widget>[HomeScreen(), SettingsScreen()];
 
   void _onItemTapped(int index) {
     setState(() {
@@ -69,18 +64,10 @@ class _MainLayoutState extends State<MainLayout> {
               ),
               Expanded(
                 child: _buildNavItem(
-                  icon: Icons.event_note,
-                  label: 'Plans',
-                  index: 1,
-                  isSelected: _selectedIndex == 1,
-                ),
-              ),
-              Expanded(
-                child: _buildNavItem(
                   icon: Icons.settings,
                   label: 'Settings',
-                  index: 2,
-                  isSelected: _selectedIndex == 2,
+                  index: 1,
+                  isSelected: _selectedIndex == 1,
                 ),
               ),
             ],

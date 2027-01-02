@@ -96,7 +96,7 @@ function DashboardPage() {
 				<div className="mb-6">
 					<h1 className="text-2xl font-bold tracking-tight">Activity Feed</h1>
 					<p className="mt-0.5 text-sm text-muted-foreground">
-						Your recent training history
+						Your recent activity history
 					</p>
 				</div>
 

@@ -103,7 +103,7 @@ All API routes are prefixed with `/api`:
 |--------|-------------|
 | `/api/auth/*` | Authentication (JWT) |
 | `/api/avatar/*` | Avatar management |
-| `/api/v1/*` | Protected endpoints (activities, users, training plans) |
+| `/api/v1/*` | Protected endpoints (activities, calendar, users) |
 
 ## Configuration
 

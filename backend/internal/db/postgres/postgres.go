@@ -115,43 +115,6 @@ func (s *PostgresDB) CreateUser(ctx context.Context, user *models.UserRecord) er
 
 // --- Activities stuff ---
 
-func (s *PostgresDB) CreatePlannedActivity(ctx context.Context, plan *models.PlannedActivity) (*models.PlannedActivity, error) {
-	s.log.Debug(fmt.Sprintf("Database creating planned entry for title: %s", plan.Title))
-
-	query := `
-        INSERT INTO planned_activities (
-            user_id, title, description, type, start_time, 
-            planned_distance_m, planned_duration_s, planned_elevation_gain_m, 
-            target_avg_speed_mps, target_power_watt
-        ) 
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-        RETURNING id, created_at, updated_at`
-
-	// Execute query and scan the DB-generated fields back into the model
-	err := s.pool.QueryRow(ctx, query,
-		plan.UserID,
-		plan.Title,
-		plan.Description,
-		plan.Type,
-		plan.StartTime,
-		plan.PlannedDistanceM,
-		plan.PlannedDurationS,
-		plan.PlannedElevationGainM,
-		plan.TargetAvgSpeedMps,
-		plan.TargetPowerWatt,
-	).Scan(&plan.ID, &plan.CreatedAt, &plan.UpdatedAt)
-
-	if err != nil {
-		s.log.Error("Database insert/scan failed for planned activity", err)
-		return nil, err
-	}
-
-	s.log.Debug(fmt.Sprintf("Postgres planned entry created with ID: %d", plan.ID))
-
-	return plan, nil
-}
-
-// CreateActivity creates a new activity in the database
 func (s *PostgresDB) CreateActivity(ctx context.Context, activity *models.Activity) error {
 	s.log.Debug(fmt.Sprintf("Creating new activity for user: %s", activity.UserID))
 
@@ -290,7 +253,7 @@ func (s *PostgresDB) GetActivitiesByUserID(ctx context.Context, userID string) (
 	return activities, nil
 }
 
-func (s *PostgresDB) GetActivitiesByUserIDAndDate(ctx context.Context, userID string, start_date time.Time, end_date time.Time) ([]models.Activity, []models.PlannedActivity, error) {
+func (s *PostgresDB) GetActivitiesByUserIDAndDate(ctx context.Context, userID string, start_date time.Time, end_date time.Time) ([]models.Activity, error) {
 	s.log.Debug(fmt.Sprintf("Fetching activities for user: %s", userID))
 
 	query := `
@@ -309,7 +272,7 @@ func (s *PostgresDB) GetActivitiesByUserIDAndDate(ctx context.Context, userID st
 	rows, err := s.pool.Query(ctx, query, userID, start_date, end_date)
 	if err != nil {
 		s.log.Error(fmt.Sprintf("Database error while fetching activities for user: %s", userID), err)
-		return nil, nil, fmt.Errorf("failed to get activities: %w", err)
+		return nil, fmt.Errorf("failed to get activities: %w", err)
 	}
 	defer rows.Close()
 
@@ -351,75 +314,21 @@ func (s *PostgresDB) GetActivitiesByUserIDAndDate(ctx context.Context, userID st
 		)
 		if err != nil {
 			s.log.Error(fmt.Sprintf("Error scanning activity row for user: %s", userID), err)
-			return nil, nil, fmt.Errorf("failed to scan activity: %w", err)
+			return nil, fmt.Errorf("failed to scan activity: %w", err)
 		}
 		activities = append(activities, activity)
 	}
 
 	if err = rows.Err(); err != nil {
 		s.log.Error(fmt.Sprintf("Row iteration error for user: %s", userID), err)
-		return nil, nil, fmt.Errorf("failed to iterate activities: %w", err)
+		return nil, fmt.Errorf("failed to iterate activities: %w", err)
 	}
 
 	s.log.Debug(fmt.Sprintf("Successfully retrieved %d activities for user: %s", len(activities), userID))
 
-	queryPlanned := `
-        SELECT
-            id, user_id, title, description, type,
-            start_time, planned_distance_m, planned_duration_s,
-            planned_elevation_gain_m, target_avg_speed_mps, target_power_watt,
-            matched_activity_id, user_training_plan_id, plan_sequence_index,
-            created_at, updated_at
-        FROM planned_activities
-        WHERE user_id = $1 AND start_time >= $2 AND start_time <= $3
-        ORDER BY start_time DESC
-    `
-
-	rowsPlanned, errPlanned := s.pool.Query(ctx, queryPlanned, userID, start_date, end_date)
-	if errPlanned != nil {
-		s.log.Error(fmt.Sprintf("Database error while fetching planned activities for user: %s", userID), errPlanned)
-		return nil, nil, fmt.Errorf("failed to get planned activities: %w", errPlanned)
-	}
-	defer rowsPlanned.Close()
-
-	var plannedActivities []models.PlannedActivity
-	for rowsPlanned.Next() {
-		var plannedActivity models.PlannedActivity
-		errPlanned := rowsPlanned.Scan(
-			&plannedActivity.ID,
-			&plannedActivity.UserID,
-			&plannedActivity.Title,
-			&plannedActivity.Description,
-			&plannedActivity.Type,
-			&plannedActivity.StartTime,
-			&plannedActivity.PlannedDistanceM,
-			&plannedActivity.PlannedDurationS,
-			&plannedActivity.PlannedElevationGainM,
-			&plannedActivity.TargetAvgSpeedMps,
-			&plannedActivity.TargetPowerWatt,
-			&plannedActivity.MatchedActivityID,
-			&plannedActivity.UserTrainingPlanID,
-			&plannedActivity.PlanSequenceIndex,
-			&plannedActivity.CreatedAt,
-			&plannedActivity.UpdatedAt,
-		)
-		if errPlanned != nil {
-			s.log.Error(fmt.Sprintf("Error scanning planned activity row for user: %s", userID), errPlanned)
-			return nil, nil, fmt.Errorf("failed to scan planned activity: %w", errPlanned)
-		}
-		plannedActivities = append(plannedActivities, plannedActivity)
-	}
-
-	if errPlanned = rowsPlanned.Err(); errPlanned != nil {
-		s.log.Error(fmt.Sprintf("Row iteration error for user: %s", userID), errPlanned)
-		return nil, nil, fmt.Errorf("failed to iterate planned activities: %w", errPlanned)
-	}
-	s.log.Debug(fmt.Sprintf("Successfully retrieved %d planned activities for user: %s", len(plannedActivities), userID))
-
-	return activities, plannedActivities, nil
+	return activities, nil
 }
 
-// CheckIdempotency checks if a client activity ID already exists
 func (s *PostgresDB) CheckIdempotency(ctx context.Context, clientActivityID string) (bool, error) {
 	s.log.Debug(fmt.Sprintf("Checking idempotency for client activity ID: %s", clientActivityID))
 
@@ -709,84 +618,6 @@ func (s *PostgresDB) CreateActivityStreams(ctx context.Context, streams []models
 	}
 
 	s.log.Debug(fmt.Sprintf("Successfully created %d streams for activity: %s", len(streams), activityID))
-	return nil
-}
-
-// --- Planned Activities ---
-
-// DeletePlannedActivity deletes a planned activity by ID, scoped to the owning user
-func (s *PostgresDB) DeletePlannedActivity(ctx context.Context, activityID string, userID string) error {
-	s.log.Debug(fmt.Sprintf("Deleting planned activity ID: %s for user: %s", activityID, userID))
-
-	query := `DELETE FROM planned_activities WHERE id = $1 AND user_id = $2`
-
-	cmdTag, err := s.pool.Exec(ctx, query, activityID, userID)
-	if err != nil {
-		s.log.Error(fmt.Sprintf("Database error while deleting planned activity ID: %s", activityID), err)
-		return fmt.Errorf("failed to delete planned activity: %w", err)
-	}
-
-	if cmdTag.RowsAffected() == 0 {
-		s.log.Debug(fmt.Sprintf("Planned activity not found with ID: %s for user: %s", activityID, userID))
-		return fmt.Errorf("planned activity not found")
-	}
-
-	s.log.Debug(fmt.Sprintf("Successfully deleted planned activity: %s", activityID))
-	return nil
-}
-
-// UpdatePlannedActivity updates a planned activity by ID, scoped to the owning user
-func (s *PostgresDB) UpdatePlannedActivity(ctx context.Context, activityID string, userID string, updates map[string]interface{}) error {
-	s.log.Debug(fmt.Sprintf("Updating planned activity ID: %s for user: %s with %d fields", activityID, userID, len(updates)))
-
-	if len(updates) == 0 {
-		return fmt.Errorf("no updates provided")
-	}
-
-	// Build dynamic query
-	setClauses := make([]string, 0, len(updates))
-	args := make([]interface{}, 0, len(updates)+2)
-	argIndex := 1
-
-	for field, value := range updates {
-		switch field {
-		case "title", "description", "type", "start_time",
-			"planned_distance_m", "planned_duration_s", "planned_elevation_gain_m",
-			"target_avg_speed_mps", "target_power_watt":
-			setClauses = append(setClauses, fmt.Sprintf("%s = $%d", field, argIndex))
-			args = append(args, value)
-			argIndex++
-		default:
-			return fmt.Errorf("invalid field for update: %s", field)
-		}
-	}
-
-	// Always update updated_at
-	setClauses = append(setClauses, fmt.Sprintf("updated_at = $%d", argIndex))
-	args = append(args, time.Now())
-	argIndex++
-
-	// Add WHERE clause params
-	args = append(args, activityID, userID)
-
-	query := fmt.Sprintf(`
-		UPDATE planned_activities
-		SET %s
-		WHERE id = $%d AND user_id = $%d
-	`, strings.Join(setClauses, ", "), argIndex, argIndex+1)
-
-	cmdTag, err := s.pool.Exec(ctx, query, args...)
-	if err != nil {
-		s.log.Error(fmt.Sprintf("Database error while updating planned activity ID: %s", activityID), err)
-		return fmt.Errorf("failed to update planned activity: %w", err)
-	}
-
-	if cmdTag.RowsAffected() == 0 {
-		s.log.Debug(fmt.Sprintf("Planned activity not found with ID: %s for user: %s", activityID, userID))
-		return fmt.Errorf("planned activity not found")
-	}
-
-	s.log.Debug(fmt.Sprintf("Successfully updated planned activity: %s", activityID))
 	return nil
 }
 
