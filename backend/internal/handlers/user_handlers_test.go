@@ -80,12 +80,8 @@ func (m *UserMockDatabase) GetActivitiesByUserID(ctx context.Context, userID str
 	return nil, nil
 }
 
-func (m *UserMockDatabase) GetActivitiesByUserIDAndDate(ctx context.Context, userID string, start_date time.Time, end_date time.Time) ([]models.Activity, []models.PlannedActivity, error) {
-	return nil, nil, nil
-}
-
-func (m *UserMockDatabase) CreatePlannedActivity(ctx context.Context, plan *models.PlannedActivity) (*models.PlannedActivity, error) {
-	return &models.PlannedActivity{}, nil
+func (m *UserMockDatabase) GetActivitiesByUserIDAndDate(ctx context.Context, userID string, start_date time.Time, end_date time.Time) ([]models.Activity, error) {
+	return nil, nil
 }
 
 func (m *UserMockDatabase) CheckIdempotency(ctx context.Context, clientActivityID string) (bool, error) {

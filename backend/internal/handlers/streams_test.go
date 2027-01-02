@@ -37,10 +37,6 @@ func NewMockDatabase() *MockDatabase {
 	}
 }
 
-func (m *MockDatabase) CreatePlannedActivity(ctx context.Context, plan *models.PlannedActivity) (*models.PlannedActivity, error) {
-	return &models.PlannedActivity{}, nil
-}
-
 func (m *MockDatabase) GetActivityByID(ctx context.Context, activityID string) (*models.Activity, error) {
 	if err, exists := m.errors["GetActivityByID"]; exists {
 		return nil, err
@@ -100,34 +96,16 @@ func (m *MockDatabase) GetActivitiesByUserID(ctx context.Context, userID string)
 	return nil, nil
 }
 
-func (m *MockDatabase) GetActivitiesByUserIDAndDate(ctx context.Context, userID string, start_date time.Time, end_date time.Time) ([]models.Activity, []models.PlannedActivity, error) {
-	return nil, nil, nil
+func (m *MockDatabase) GetActivitiesByUserIDAndDate(ctx context.Context, userID string, start_date time.Time, end_date time.Time) ([]models.Activity, error) {
+	return nil, nil
 }
 
 func (m *MockDatabase) CheckIdempotency(ctx context.Context, clientActivityID string) (bool, error) {
 	return false, nil
 }
-func (m *MockDatabase) DeletePlannedActivity(ctx context.Context, activityID string, userID string) error {
-	return nil
-}
-func (m *MockDatabase) UpdatePlannedActivity(ctx context.Context, activityID string, userID string, updates map[string]interface{}) error {
-	return nil
-}
 func (m *MockDatabase) Connect(dsn string) error { return nil }
 func (m *MockDatabase) Close() error             { return nil }
 func (m *MockDatabase) Migrate() error           { return nil }
-func (m *MockDatabase) GetTrainingPlans(ctx context.Context, searchQuery string, activityType *models.ActivityType) ([]models.TrainingPlan, error) {
-	return nil, nil
-}
-func (m *MockDatabase) GetTrainingPlanByID(ctx context.Context, planID string) (*models.TrainingPlan, error) {
-	return nil, nil
-}
-func (m *MockDatabase) GetTrainingPlanWorkouts(ctx context.Context, planID string) ([]models.TrainingPlanWorkout, error) {
-	return nil, nil
-}
-func (m *MockDatabase) CreateUserTrainingPlanWithPlannedActivities(ctx context.Context, userPlan *models.UserTrainingPlan, plannedActivities []models.PlannedActivity) error {
-	return nil
-}
 
 // Test helper functions
 func createTestActivity(activityID, userID string) *models.Activity {

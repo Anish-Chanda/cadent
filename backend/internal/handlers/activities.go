@@ -102,28 +102,8 @@ type ActivityResult struct {
 	UpdatedAt       time.Time     `json:"updated_at"`
 }
 
-type PlannedActivityResult struct {
-	ID                    string    `json:"id"`
-	Title                 string    `json:"title"`
-	Description           string    `json:"description"`
-	Type                  string    `json:"type"`
-	StartTime             time.Time `json:"start_time"`
-	PlannedDistanceM      *float64  `json:"planned_distance_m"`
-	PlannedDurationS      *int      `json:"planned_duration_s"`
-	PlannedElevationGainM *float64  `json:"planned_elevation_gain_m"`
-	TargetAvgSpeedMps     *float64  `json:"target_avg_speed_mps"`
-	TargetPowerWatt       *int      `json:"target_power_watt"`
-	IsDryRun              bool      `json:"is_dry_run,omitempty"`
-	MatchedActivityID     *string   `json:"matched_activity_id,omitempty"`
-	UserTrainingPlanID    *string   `json:"user_training_plan_id,omitempty"`
-	PlanSequenceIndex     *int      `json:"plan_sequence_index,omitempty"`
-	CreatedAt             time.Time `json:"created_at"`
-	UpdatedAt             time.Time `json:"updated_at"`
-}
-
 type GetCalendarResponse struct {
-	Activities        []ActivityResult        `json:"activities"`
-	PlannedActivities []PlannedActivityResult `json:"planned_activities"`
+	Activities []ActivityResult `json:"activities"`
 }
 
 type GetActivitiesResponse struct {
@@ -705,39 +685,6 @@ func createActivityResult(activity *models.Activity) ActivityResult {
 	}
 }
 
-// createPlannedActivityResult creates an PlannedActivityResult from the PlannedActivity model only
-// This function should be used in both HTTP handlers to reduce duplication
-func createPlannedActivityResult(PlannedActivity *models.PlannedActivity) PlannedActivityResult {
-	var matchedActivityId *string
-	if PlannedActivity.MatchedActivityID != nil {
-		s := PlannedActivity.MatchedActivityID.String()
-		matchedActivityId = &s
-	}
-	var userTrainingPlanId *string
-	if PlannedActivity.UserTrainingPlanID != nil {
-		s := PlannedActivity.UserTrainingPlanID.String()
-		userTrainingPlanId = &s
-	}
-
-	return PlannedActivityResult{
-		ID:                    PlannedActivity.ID.String(),
-		Title:                 PlannedActivity.Title,
-		Description:           stringOrDefault(PlannedActivity.Description, ""),
-		Type:                  string(PlannedActivity.Type),
-		StartTime:             PlannedActivity.StartTime.UTC(),
-		PlannedDistanceM:      PlannedActivity.PlannedDistanceM,
-		PlannedDurationS:      PlannedActivity.PlannedDurationS,
-		PlannedElevationGainM: PlannedActivity.PlannedElevationGainM,
-		TargetAvgSpeedMps:     PlannedActivity.TargetAvgSpeedMps,
-		TargetPowerWatt:       PlannedActivity.TargetPowerWatt,
-		MatchedActivityID:     matchedActivityId,
-		UserTrainingPlanID:    userTrainingPlanId,
-		PlanSequenceIndex:     PlannedActivity.PlanSequenceIndex,
-		CreatedAt:             PlannedActivity.CreatedAt,
-		UpdatedAt:             PlannedActivity.UpdatedAt,
-	}
-}
-
 func (h *Handler) HandleGetActivities() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := context.Background()
@@ -814,7 +761,7 @@ func (h *Handler) HandleGetActivityCalendar() http.HandlerFunc {
 		endDate = endDate.Add(24*time.Hour - time.Nanosecond)
 
 		// Get user's activities from database
-		activities, plannedActivities, err := h.database.GetActivitiesByUserIDAndDate(ctx, userID, startDate, endDate)
+		activities, err := h.database.GetActivitiesByUserIDAndDate(ctx, userID, startDate, endDate)
 		if err != nil {
 			h.log.Error("Failed to get activities from database", err)
 			http.Error(w, "Failed to retrieve activities", http.StatusInternalServerError)
@@ -829,15 +776,8 @@ func (h *Handler) HandleGetActivityCalendar() http.HandlerFunc {
 			resultActivities = append(resultActivities, result)
 		}
 
-		resultPlannedActivities := make([]PlannedActivityResult, 0, len(plannedActivities))
-		for _, plannedActivity := range plannedActivities {
-			plannedResult := createPlannedActivityResult(&plannedActivity)
-			resultPlannedActivities = append(resultPlannedActivities, plannedResult)
-		}
-
 		response := GetCalendarResponse{
-			Activities:        resultActivities,
-			PlannedActivities: resultPlannedActivities,
+			Activities: resultActivities,
 		}
 
 		w.Header().Set("Content-Type", "application/json")

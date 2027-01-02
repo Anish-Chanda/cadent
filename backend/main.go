@@ -162,19 +162,10 @@ func main() {
 			authMiddleware := authService.Middleware()
 			r.Use(authMiddleware.Auth)
 
-			// Training Plans
-			r.Get("/training-plans", apiHandler.HandleGetTrainingPlans())
-			r.Get("/training-plans/{id}/workouts", apiHandler.HandleGetTrainingPlanWorkouts())
-			r.Post("/training-plans/{id}/import/dry-run", apiHandler.HandleImportTrainingPlanDryRun())
-			r.Post("/training-plans/{id}/import", apiHandler.HandleImportTrainingPlan())
-
 			// Activity endpoints
 			r.Post("/activities", apiHandler.HandleCreateActivity())
 			r.Get("/activities", apiHandler.HandleGetActivities())
 			r.Get("/activities/{id}/streams", apiHandler.HandleGetActivityStreams())
-			r.Post("/activities/plan", apiHandler.HandleCreatePlannedActivity())
-			r.Delete("/activities/plan", apiHandler.HandleDeletePlannedActivity())
-			r.Patch("/activities/plan", apiHandler.HandleUpdatePlannedActivity())
 			r.Post("/activities/upload", apiHandler.HandleActivityUpload())
 
 			// Calendar endpoints

@@ -1,13 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import {
-	Activity,
-	CalendarDays,
-	CalendarPlus,
-	ChevronDown,
-	LogOut,
-	Plus,
-	Settings,
-} from "lucide-react";
+import { Activity, ChevronDown, LogOut, Settings } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { UserThumbnail } from "@/components/user/user-thumbnail";
 import { useAuth } from "@/contexts/auth-context";
@@ -113,71 +105,10 @@ export function TopBar() {
 							Activity Feed
 						</DropdownLink>
 					</NavDropdown>
-
-					<NavDropdown label="Training">
-						<DropdownLink to="/dashboard/training/calendar" icon={CalendarDays}>
-							Training Calendar
-						</DropdownLink>
-						<DropdownLink to="/training/plans" icon={CalendarDays}>
-							Training Plans
-						</DropdownLink>
-					</NavDropdown>
 				</nav>
 
 				{/* Push profile to the right */}
 				<div className="flex-1" />
-
-				{/* Quick create dropdown */}
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger
-						className={cn(
-							"flex size-8 items-center justify-center rounded-full",
-							"text-muted-foreground transition-colors",
-							"hover:bg-accent hover:text-accent-foreground",
-							"data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
-							"outline-none focus-visible:ring-2 focus-visible:ring-ring",
-							"cursor-pointer select-none mr-1",
-						)}
-						aria-label="Create new"
-					>
-						<Plus className="size-4" strokeWidth={2.5} />
-					</DropdownMenu.Trigger>
-
-					<DropdownMenu.Portal>
-						<DropdownMenu.Content
-							sideOffset={8}
-							align="end"
-							className={cn(
-								"z-50 min-w-48 overflow-hidden rounded-lg border bg-popover p-1 shadow-md",
-								"data-[state=open]:animate-in data-[state=closed]:animate-out",
-								"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-								"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-								"data-[side=bottom]:slide-in-from-top-2",
-							)}
-						>
-							<DropdownMenu.Item
-								className={cn(
-									"flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm",
-									"text-foreground/80 outline-none transition-colors",
-									"hover:bg-accent hover:text-accent-foreground",
-									"focus:bg-accent focus:text-accent-foreground",
-								)}
-								onSelect={() => {
-									router.navigate({
-										to: "/dashboard/training/calendar",
-										search: {
-											openCreate: "1",
-											date: new Date().toISOString().slice(0, 10),
-										},
-									});
-								}}
-							>
-								<CalendarPlus className="size-4 shrink-0 text-muted-foreground" />
-								Create planned activity
-							</DropdownMenu.Item>
-						</DropdownMenu.Content>
-					</DropdownMenu.Portal>
-				</DropdownMenu.Root>
 
 				{/* User profile dropdown */}
 				<DropdownMenu.Root>
